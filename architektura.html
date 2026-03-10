@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ArchViz Prompt Builder v5 (Fixed NCS)</title>
+    
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+
+    <style>
+        /* (Style bazowe bez zmian) */
+        :root {
+            --bg-color: #111827; --card-bg: #1f2937; --text-color: #f3f4f6; --text-muted: #9ca3af;
+            --accent-color: #0ea5e9; --accent-hover: #0284c7; --input-bg: #374151; --border-color: #4b5563;
+        }
+        body { font-family: 'Inter', sans-serif; background-color: var(--bg-color); color: var(--text-color); margin: 0; padding: 40px 20px; line-height: 1.5; }
+        h1 { text-align: center; font-weight: 300; font-size: 2.2rem; margin-bottom: 10px; letter-spacing: -0.5px; }
+        h1 span { color: var(--accent-color); font-weight: 600; }
+        .subtitle { text-align: center; color: var(--text-muted); margin-bottom: 50px; font-size: 0.95rem; }
+        .container { max-width: 1200px; margin: 0 auto; display: grid; grid-template-columns: repeat(auto-fit, minmax(350px, 1fr)); gap: 25px; }
+        .card { background-color: var(--card-bg); padding: 25px; border-radius: 12px; border: 1px solid rgba(255,255,255,0.08); box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.2); position: relative; }
+        h3 { margin-top: 0; color: var(--accent-color); font-size: 1rem; text-transform: uppercase; letter-spacing: 1.2px; font-weight: 600; border-bottom: 1px solid var(--border-color); padding-bottom: 12px; margin-bottom: 20px; display: flex; align-items: center; }
+        label { display: block; margin-top: 15px; font-size: 0.85rem; color: var(--text-muted); margin-bottom: 6px; font-weight: 500; }
+        .input-group { display: grid; grid-template-columns: 1fr 2fr; gap: 10px; }
+        .input-group-simple { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+        .input-group-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; }
+        input, select, textarea { width: 100%; padding: 10px 12px; background-color: var(--input-bg); border: 1px solid var(--border-color); border-radius: 6px; color: var(--text-color); font-family: inherit; font-size: 0.9rem; box-sizing: border-box; transition: border-color 0.2s, box-shadow 0.2s; }
+        input:focus, select:focus, textarea:focus { outline: none; border-color: var(--accent-color); }
+        
+        /* Klasa dla aktywnego pola input (gdzie trafi kolor) - TERAZ BARDZIEJ WIDOCZNA */
+        .active-color-target { border-color: var(--accent-color) !important; box-shadow: 0 0 0 3px rgba(14, 165, 233, 0.3) !important; transition: all 0.3s ease; }
+
+        .actions { grid-column: 1 / -1; display: flex; justify-content: center; margin-top: 30px; margin-bottom: 30px; }
+        button.generate { background: var(--accent-color); color: white; padding: 14px 40px; border: none; border-radius: 8px; font-size: 1rem; font-weight: 600; cursor: pointer; transition: background-color 0.2s, transform 0.1s; }
+        button.generate:hover { background-color: var(--accent-hover); transform: translateY(-2px); }
+        .output-section { grid-column: 1 / -1; background-color: #0d1117; border-radius: 12px; border: 1px solid var(--border-color); overflow: hidden; display: none; }
+        .output-header { background-color: #161b22; padding: 12px 20px; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border-color); }
+        pre { margin: 0; padding: 20px; color: #e2e8f0; font-family: 'Menlo', 'Monaco', 'Consolas', monospace; white-space: pre-wrap; font-size: 0.9rem; line-height: 1.4; }
+        button.copy { background-color: var(--input-bg); border: 1px solid var(--border-color); color: var(--text-color); padding: 6px 14px; border-radius: 6px; cursor: pointer; font-size: 0.8rem; transition: all 0.2s; }
+        button.copy:hover { border-color: var(--accent-color); color: var(--accent-color); }
+
+        /* --- STYL DLA PALETY KOLORÓW NCS --- */
+        #colorPalette {
+            margin-top: 15px; background: #111827; padding: 15px; border-radius: 8px; border: 1px solid var(--border-color);
+            display: none; /* Domyślnie ukryte */
+            grid-column: 1 / -1;
+        }
+        .palette-title { font-size: 0.75rem; color: var(--text-muted); margin-bottom: 8px; text-transform: uppercase; letter-spacing: 1px; }
+        .swatches { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 15px; }
+        .swatch {
+            width: 28px; height: 28px; border-radius: 6px; cursor: pointer; border: 2px solid rgba(255,255,255,0.1); transition: transform 0.2s, border-color 0.2s; position: relative;
+        }
+        .swatch:hover { transform: scale(1.15); border-color: white; }
+        /* Tooltip NCS */
+        .swatch::after {
+            content: attr(data-ncs); position: absolute; bottom: 34px; left: 50%; transform: translateX(-50%); background: black; color: white; padding: 4px 8px; border-radius: 4px; font-size: 11px; white-space: nowrap; opacity: 0; pointer-events: none; transition: opacity 0.2s; z-index: 10; font-family: monospace;
+        }
+        .swatch:hover::after { opacity: 1; }
+
+        @media (max-width: 768px) { .container { grid-template-columns: 1fr; } .input-group, .input-group-simple, .input-group-3 { grid-template-columns: 1fr; } }
+    </style>
+</head>
+<body>
+
+    <h1>ArchViz <span>Prompt Builder</span> v5</h1>
+    <p class="subtitle">Generator promptów JSON z poprawionym próbnikiem NCS</p>
+
+    <div class="container">
+        
+        <div class="card" style="display: grid; grid-template-columns: 1fr;">
+            <h3>1. Przestrzeń i Wykończenia</h3>
+            
+            <div class="input-group-simple">
+                <div>
+                    <label>Typ pomieszczenia</label>
+                    <select id="roomType">
+                        <option value="Living Room">Salon</option>
+                        <option value="Kitchen">Kuchnia</option>
+                        <option value="Bedroom">Sypialnia</option>
+                        <option value="Bathroom">Łazienka</option>
+                        <option value="Office">Biuro</option>
+                    </select>
+                </div>
+                <div>
+                    <label>Styl</label>
+                    <select id="archStyle">
+                        <option value="Minimalist Modern">Nowoczesny</option>
+                        <option value="Scandinavain">Skandynawski</option>
+                        <option value="Industrial Loft">Loft</option>
+                        <option value="Classic">Klasyczny</option>
+                    </select>
+                </div>
+            </div>
+
+            <label style="margin-top: 25px; color: var(--accent-color); border-bottom: 1px solid var(--border-color); padding-bottom: 5px;">Materiały i Kolory (Finishes)</label>
+            <small style="color: var(--text-muted); margin-bottom: 15px; display:block;">Kliknij w pole koloru (ściana lub sufit), aby aktywować dla niego próbnik NCS.</small>
+            
+            <label>Ściany</label>
+            <div class="input-group">
+                 <select id="wallMaterial" onchange="handleMaterialChange('wall')">
+                    <option value="Paint" selected>Farba (Paint)</option>
+                    <option value="Plaster">Tynk dekoracyjny</option>
+                    <option value="Concrete">Beton arch.</option>
+                    <option value="Wood Panels">Panele drewniane</option>
+                    <option value="Wallpaper">Tapeta</option>
+                </select>
+                <input type="text" id="wallColor" placeholder="Kolor ścian..." onfocus="handleInputFocus('wall')">
+            </div>
+
+             <label>Sufit</label>
+            <div class="input-group">
+                 <select id="ceilingMaterial" onchange="handleMaterialChange('ceiling')">
+                    <option value="Smooth Plaster">Gładki tynk</option>
+                    <option value="Paint">Farba (Paint)</option>
+                    <option value="Exposed Concrete">Surowy beton</option>
+                    <option value="Wood Beams">Belki drewniane</option>
+                </select>
+                <input type="text" id="ceilingColor" placeholder="Kolor sufitu..." onfocus="handleInputFocus('ceiling')">
+            </div>
+
+            <label>Podłoga</label>
+            <div class="input-group">
+                 <select id="floorMaterial">
+                    <option value="Wood flooring">Deska drewniana</option>
+                    <option value="Herringbone parquet">Parkiet Jodełka</option>
+                    <option value="Concrete">Beton</option>
+                    <option value="Tiles">Płytki</option>
+                </select>
+                <input type="text" id="floorColor" placeholder="np. dąb naturalny">
+            </div>
+
+            <div id="colorPalette">
+                <div class="palette-title">NCS - Biele i Neutralne (Neutrals)</div>
+                <div class="swatches">
+                    <div class="swatch" style="background: #ffffff;" data-ncs="NCS S 0300-N" onclick="setNCSColor('Pure White', 'NCS S 0300-N')"></div>
+                    <div class="swatch" style="background: #f4f4f0;" data-ncs="NCS S 0502-Y" onclick="setNCSColor('Off-White', 'NCS S 0502-Y')"></div>
+                    <div class="swatch" style="background: #e8e6e1;" data-ncs="NCS S 1002-Y" onclick="setNCSColor('Light Greige', 'NCS S 1002-Y')"></div>
+                    <div class="swatch" style="background: #d0cec7;" data-ncs="NCS S 2002-Y" onclick="setNCSColor('Medium Grey', 'NCS S 2002-Y')"></div>
+                     <div class="swatch" style="background: #e3dcd3;" data-ncs="NCS S 2005-Y40R" onclick="setNCSColor('Warm Sand', 'NCS S 2005-Y40R')"></div>
+                </div>
+                
+                <div class="palette-title">NCS - Ciemne i Akcenty (Accents)</div>
+                <div class="swatches">
+                    <div class="swatch" style="background: #374151;" data-ncs="NCS S 7502-B" onclick="setNCSColor('Anthracite', 'NCS S 7502-B')"></div>
+                    <div class="swatch" style="background: #1e293b;" data-ncs="NCS S 8502-B" onclick="setNCSColor('Night Blue/Black', 'NCS S 8502-B')"></div>
+                    <div class="swatch" style="background: #768a76;" data-ncs="NCS S 4010-G30Y" onclick="setNCSColor('Sage Green', 'NCS S 4010-G30Y')"></div>
+                    <div class="swatch" style="background: #c27a5f;" data-ncs="NCS S 3040-Y70R" onclick="setNCSColor('Terracotta', 'NCS S 3040-Y70R')"></div>
+                    <div class="swatch" style="background: #334e6f;" data-ncs="NCS S 5030-R90B" onclick="setNCSColor('Denim Blue', 'NCS S 5030-R90B')"></div>
+                </div>
+                <small style="color: var(--text-muted); font-size: 0.75rem;">Kliknij kolor, aby wstawić kod NCS do aktywnego (podświetlonego) pola.</small>
+            </div>
+
+        </div>
+
+        <div class="card">
+            <h3>2. Wyposażenie</h3>
+            <label>Meble</label><textarea id="furniture" rows="2" placeholder="Lista mebli..."></textarea>
+            <label>Dekoracje</label><textarea id="decor" rows="2" placeholder="Lista dekoracji..."></textarea>
+        </div>
+
+        <div class="card">
+            <h3>3. Oświetlenie</h3>
+            <div class="input-group-simple">
+                <select id="timeOfDay"><option value="Daylight">Dzień</option><option value="Golden Hour">Złota godzina</option><option value="Night">Noc</option></select>
+                <select id="lightTemp"><option value="Warm White">Ciepła (2700K)</option><option value="Neutral White">Neutralna (4000K)</option><option value="Cool White">Zimna (5000K+)</option></select>
+            </div>
+        </div>
+
+         <div class="card">
+            <h3>4. Parametry</h3>
+             <select id="renderStyle"><option value="Photorealistic">Fotorealizm (V-Ray)</option><option value="Editorial">Editorial</option></select>
+            <div class="input-group-3" style="margin-top:10px;">
+                <select id="ar"><option value="16:9">16:9</option><option value="4:3">4:3</option></select>
+                <select id="resolution"><option value="4k">4K</option><option value="8k">8K</option></select>
+            </div>
+        </div>
+    </div>
+
+    <div class="actions">
+        <button class="generate" onclick="generateJson()">Generuj JSON</button>
+    </div>
+
+    <div id="output-container" class="output-section">
+        <div class="output-header">
+            <span>JSON Output</span>
+            <button class="copy" onclick="copyToClipboard()">Kopiuj</button>
+        </div>
+        <pre id="output"></pre>
+    </div>
+
+    <script>
+        // --- POPRAWIONA LOGIKA PRÓBNIKA NCS ---
+
+        let currentTargetInputId = null;
+
+        // Funkcja aktualizująca wizualne podświetlenie
+        function updateHighlights() {
+            document.getElementById('wallColor').classList.remove('active-color-target');
+            document.getElementById('ceilingColor').classList.remove('active-color-target');
+            
+            if (currentTargetInputId) {
+                document.getElementById(currentTargetInputId).classList.add('active-color-target');
+            }
+        }
+
+        // NOWOŚĆ: Obsługa kliknięcia (fokusu) na polu tekstowym
+        function handleInputFocus(surfaceType) {
+            const material = document.getElementById(surfaceType + 'Material').value;
+            const palette = document.getElementById('colorPalette');
+
+            // Jeśli materiał tego pola to Farba, ustawiamy je jako cel próbnika
+            if (material === 'Paint') {
+                currentTargetInputId = surfaceType + 'Color';
+                palette.style.display = 'block';
+                updateHighlights();
+            }
+        }
+
+        // Obsługa zmiany selecta (materiału)
+        function handleMaterialChange(surfaceType) {
+            const materialSelect = document.getElementById(surfaceType + 'Material');
+            const palette = document.getElementById('colorPalette');
+
+            if (materialSelect.value === 'Paint') {
+                palette.style.display = 'block';
+                // Ustawiamy fokus na odpowiadające pole tekstowe
+                currentTargetInputId = surfaceType + 'Color';
+            } else {
+                // Jeśli zmieniono na NIE-farbę, sprawdzamy czy drugie pole jest farbą
+                const otherSurface = (surfaceType === 'wall') ? 'ceiling' : 'wall';
+                const otherMaterial = document.getElementById(otherSurface + 'Material').value;
+
+                if (otherMaterial === 'Paint') {
+                     // Jeśli drugi jest farbą, przełączamy cel na niego
+                     currentTargetInputId = otherSurface + 'Color';
+                } else {
+                     // Żaden nie jest farbą, ukrywamy paletę i resetujemy cel
+                     palette.style.display = 'none';
+                     currentTargetInputId = null;
+                }
+            }
+            updateHighlights();
+        }
+
+        // Funkcja wstawiająca kolor NCS
+        function setNCSColor(commonName, ncsCode) {
+            if (currentTargetInputId) {
+                const targetInput = document.getElementById(currentTargetInputId);
+                targetInput.value = `${ncsCode} (${commonName})`;
+            }
+        }
+
+        // Inicjalizacja
+        window.onload = () => {
+            // Sprawdzamy stan początkowy i ustawiamy odpowiedni highlight
+            const wallMat = document.getElementById('wallMaterial').value;
+            const ceilingMat = document.getElementById('ceilingMaterial').value;
+            
+            if (wallMat === 'Paint') {
+                 handleMaterialChange('wall');
+            } else if (ceilingMat === 'Paint') {
+                 handleMaterialChange('ceiling');
+            }
+        };
+
+
+        // --- GENEROWANIE JSON ---
+        function generateJson() {
+            const roomType = document.getElementById('roomType').value;
+            const archStyle = document.getElementById('archStyle').value;
+            const wallMat = document.getElementById('wallMaterial').value;
+            const wallCol = document.getElementById('wallColor').value || "Neutral";
+            const floorMat = document.getElementById('floorMaterial').value;
+            const floorCol = document.getElementById('floorColor').value || "Natural";
+            const ceilingMat = document.getElementById('ceilingMaterial').value;
+            const ceilingCol = document.getElementById('ceilingColor').value || "White";
+            const furniture = document.getElementById('furniture').value.split(',');
+            const decor = document.getElementById('decor').value.split(',');
+
+            const promptStructure = {
+                "interior_design_request": {
+                    "space_definition": { "room_type": roomType, "architectural_style": archStyle },
+                    "architectural_finishes": {
+                        "walls": { "material": wallMat, "color_finish": wallCol },
+                        "flooring": { "material": floorMat, "color_finish": floorCol },
+                        "ceiling": { "material": ceilingMat, "color_finish": ceilingCol }
+                    },
+                    "furnishings_decor": {
+                        "key_furniture": furniture[0] ? furniture : null,
+                        "decor_elements": decor[0] ? decor : null
+                    },
+                    "lighting_atmosphere": {
+                        "time_of_day": document.getElementById('timeOfDay').value,
+                        "color_temperature": document.getElementById('lightTemp').value
+                    },
+                    "technical_parameters": {
+                        "render_style": document.getElementById('renderStyle').value,
+                        "aspect_ratio": document.getElementById('ar').value,
+                        "resolution": document.getElementById('resolution').value
+                    }
+                }
+            };
+
+            const jsonString = JSON.stringify(promptStructure, null, 2);
+            document.getElementById('output').textContent = jsonString;
+            document.getElementById('output-container').style.display = 'block';
+            document.getElementById('output-container').scrollIntoView({ behavior: 'smooth' });
+        }
+
+        function copyToClipboard() {
+            const outputText = document.getElementById('output').textContent;
+            navigator.clipboard.writeText(outputText).then(() => alert("Skopiowano!"));
+        }
+    </script>
+
+</body>
+</html>
