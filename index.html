@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="description" content="Build ready-to-paste Gemini (Nano Banana) prompts for interior visualisations from a 3D screenshot, clay render, photo or sketch.">
+<title>ArchViz Prompt Builder</title>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..100,400..700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* VOICE work tool for architects: precise, quiet, drafted
+   IDEA a drawing sheet: hairline frame, title block, spec schedule, redline accent
+   PICTURE the live title block and the prompt set like a specification
+   COLOUR pure white paper, near-black ink, hairline greys, redline #e0401c
+   TYPE Archivo (semi-condensed) for headings and UI + IBM Plex Mono for codes and the prompt
+   LAYOUT laptop: title + title block across the top, form left, sticky spec sheet right; phone: stacked with sticky copy bar */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#101010);--ink:light-dark(#111111,#ececec);--mut:light-dark(#6a6a6a,#9a9a9a);--line:light-dark(#d6d6d6,#2c2c2c);--hair:light-dark(#ececec,#1c1c1c);--panel:light-dark(#fafafa,#151515);--acc:light-dark(#e0401c,#ff6a43);--sel:light-dark(#111111,#ececec);--selInk:light-dark(#ffffff,#101010);--code:light-dark(#ffffff,#0b0b0b)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 Archivo,system-ui,sans-serif;font-stretch:92%;overflow-x:clip;margin:0}
+.band{padding-block:clamp(20px,3vw,36px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+header.band{border-bottom:1px solid var(--ink);background-color:var(--bg);background-image:linear-gradient(var(--hair) 1px,transparent 1px),linear-gradient(90deg,var(--hair) 1px,transparent 1px);background-size:24px 24px;padding-block:clamp(24px,4vw,44px) 0}
+.head{display:grid;grid-template-columns:minmax(0,1fr);gap:20px;align-items:end}
+@media(min-width:900px){.head{grid-template-columns:minmax(0,1fr) minmax(0,520px)}}
+h1{font:650 clamp(34px,4.6vw,52px)/1.02 Archivo,sans-serif;font-stretch:80%;letter-spacing:-.015em;margin:0 0 10px}
+header p{margin:0 0 24px;color:var(--mut);max-width:58ch;background:var(--bg)}
+.tb{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border:1px solid var(--ink);border-bottom:0;background:var(--bg);margin-bottom:-1px}
+.tb div{padding:8px 10px 10px;border-left:1px solid var(--ink)}
+.tb div:first-child{border-left:0}
+.tb small{display:block;font-size:12px;color:var(--mut)}
+.tb b{display:block;font-weight:600;font-size:15px;line-height:1.2;margin-top:2px}
+@media(max-width:600px){.tb{grid-template-columns:repeat(2,minmax(0,1fr))}.tb div:nth-child(3){border-left:0}.tb div:nth-child(n+3){border-top:1px solid var(--ink)}}
+.wrap{max-width:1240px;margin:0 auto}
+.grid{display:grid;grid-template-columns:minmax(0,1fr);gap:36px}
+@media(min-width:900px){.grid{grid-template-columns:minmax(0,1.05fr) minmax(0,1fr)}.side{position:sticky;top:16px;align-self:start}}
+.side{display:flex;flex-direction:column;gap:12px}
+@media(max-width:899px){.out{display:none}.side.showout .out{display:block}}
+h2{font:650 24px/1.15 Archivo,sans-serif;font-stretch:80%;margin:0 0 2px}
+.sec{padding-block:0 18px}
+.lab{font-weight:600;font-size:15px;margin:18px 0 8px;display:flex;justify-content:space-between;gap:8px;align-items:baseline}
+.lab small{font-weight:400;color:var(--mut);font-size:13px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{font:500 15px Archivo,sans-serif;font-stretch:92%;min-height:40px;padding:8px 13px;border-radius:2px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+.chip:hover{border-color:var(--ink)}
+.chip[aria-pressed=true]{background:var(--sel);color:var(--selInk);border-color:var(--sel)}
+.chip:focus-visible,.tile:focus-visible,button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(122px,1fr));gap:8px}
+.tile{position:relative;border:1px solid var(--line);border-radius:2px;background:var(--bg);color:var(--ink);padding:6px 6px 8px;cursor:pointer;text-align:left;font:500 14px Archivo,sans-serif}
+.tile .sw{display:grid;grid-template-columns:2fr 1fr 1fr;grid-template-rows:1fr 1fr;height:58px;margin-bottom:7px;gap:2px}
+.tile .sw i:first-child{grid-row:1/3}
+.tile .sw i:last-child{grid-column:2/4}
+.tile:hover{border-color:var(--ink)}
+.tile[aria-pressed=true]{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+.tile[aria-pressed=true]::after{content:'';position:absolute;top:0;right:0;border-style:solid;border-width:0 14px 14px 0;border-color:transparent var(--acc) transparent transparent}
+.seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border:1px solid var(--ink)}
+.seg button{border:0;border-left:1px solid var(--ink);background:var(--bg);color:var(--ink);padding:10px 10px;font:600 14px/1.25 Archivo,sans-serif;text-align:left;cursor:pointer;min-height:58px}
+.seg button:first-child{border-left:0}
+.seg button span{display:block;font-weight:400;font-size:13px;color:var(--mut)}
+.seg button[aria-pressed=true]{background:var(--sel);color:var(--selInk)}
+.seg button[aria-pressed=true] span{color:inherit;opacity:.75}
+details{border-top:1px solid var(--ink);margin-top:0}
+details:last-of-type{border-bottom:1px solid var(--ink)}
+#dSurf{margin-top:20px}
+summary{cursor:pointer;padding:14px 2px;font:650 19px Archivo,sans-serif;font-stretch:85%;list-style:none;display:flex;justify-content:space-between;gap:10px;align-items:baseline}
+summary::-webkit-details-marker{display:none}
+summary::after{content:'+';font:400 20px 'IBM Plex Mono',monospace;color:var(--ink)}
+details[open] summary::after{content:'−'}
+summary small{font:400 13px 'IBM Plex Mono',monospace;color:var(--mut);margin-left:auto;text-align:right}
+.inner{padding:0 0 18px}
+.surf{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) minmax(0,.8fr) 42px;gap:6px;align-items:center;padding-block:8px;border-top:1px solid var(--hair)}
+.surf:first-child{border-top:0}
+.surf .nm{grid-column:1/-1;font-weight:600;font-size:14px}
+.surf select[data-f="2"]{grid-column:auto!important}
+@media(max-width:520px){.surf{grid-template-columns:minmax(0,1fr) minmax(0,1fr) 42px}.surf select[data-f="0"]{grid-column:1/-1}}
+select,input[type=text],textarea{width:100%;font:16px Archivo,sans-serif;padding:9px 10px;border:1px solid var(--line);border-radius:2px;background:var(--bg);color:var(--ink)}
+input[type=text]{font-family:'IBM Plex Mono',monospace;font-size:15px}
+textarea{min-height:70px;resize:vertical}
+.swatch{width:42px;height:42px;border:1px solid var(--ink)}
+.ncsname{grid-column:1/-1;font-size:13px;color:var(--mut)}
+.tip{border-left:2px solid var(--acc);padding:6px 12px;font-size:14px;margin-top:12px;color:var(--ink);background:var(--panel)}
+.out{border:1px solid var(--ink);background:var(--code)}
+.ohead{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;padding:10px 12px;border-bottom:1px solid var(--ink)}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;flex:1;align-items:center}
+.tabs .chip{min-height:34px;padding:4px 10px;font-size:14px}
+.tabs strong{font:650 18px Archivo,sans-serif!important;font-stretch:85%!important}
+pre{margin:0;padding:16px;white-space:pre-wrap;overflow-wrap:anywhere;font:14px/1.6 'IBM Plex Mono',ui-monospace,monospace;max-height:min(70vh,560px);overflow:auto;background-image:linear-gradient(90deg,var(--hair) 1px,transparent 1px);background-size:100% 100%;background-position:0 0}
+.btn{font:600 15px Archivo,sans-serif;min-height:42px;padding:8px 16px;border-radius:2px;border:1px solid var(--acc);background:var(--acc);color:#fff;cursor:pointer}
+.btn:hover{filter:brightness(.92)}
+.btn.ghost{background:transparent;color:var(--ink);border-color:var(--ink)}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+.bar{display:none}
+@media(max-width:899px){.bar{display:flex;position:sticky;bottom:0;gap:8px;padding:10px max(16px,env(safe-area-inset-left,0px)) calc(10px + env(safe-area-inset-bottom,0px));background:var(--bg);border-top:1px solid var(--ink)}.bar .btn{flex:1}}
+.note{font-size:13px;color:var(--mut);margin-top:20px}
+</style>
+
+</head>
+<body>
+<header class="band"><div class="wrap head">
+<div><h1>ArchViz Prompt Builder</h1>
+<p>Set the brief, paste the prompt into Gemini (Nano Banana).</p></div>
+<div class="tb" aria-label="Current brief"><div><small>Input</small><b id="tbIn"></b></div><div><small>Room</small><b id="tbRoom"></b></div><div><small>Style</small><b id="tbStyle"></b></div><div><small>Light</small><b id="tbMood"></b></div></div>
+</div></header>
+
+<main class="band"><div class="wrap grid">
+<section id="form">
+  <div class="sec">
+    <h2>Brief</h2>
+    <div class="lab">What are you attaching?</div>
+    <div class="chips" data-k="input"></div>
+    <div class="tip" id="exportTip"></div>
+    <div class="lab">Room</div>
+    <div class="chips" data-k="room"></div>
+    <div class="lab">Style <small>fills in materials and mood</small></div>
+    <div class="tiles" id="styles"></div>
+    <div class="lab">Light mood</div>
+    <div class="chips" data-k="mood"></div>
+    <div class="lab">How much may the AI change?</div>
+    <div class="seg" id="level"></div>
+  </div>
+
+  <details open id="dSurf"><summary>Finish schedule <small id="sSurf"></small></summary><div class="inner">
+    <div id="surfaces"></div>
+    <div class="lab">Metal finish</div>
+    <div class="chips" data-k="metal"></div>
+  </div></details>
+
+  <details id="dLight"><summary>Lighting <small id="sLight"></small></summary><div class="inner">
+    <div class="lab">Lamps switched on</div>
+    <div class="chips" data-k="lamps" data-multi="1"></div>
+    <div class="lab">Colour temperature of lamps</div>
+    <div class="chips" data-k="kelvin"></div>
+  </div></details>
+
+  <details id="dStyle"><summary>Furnishing and styling <small id="sStyle"></small></summary><div class="inner">
+    <div class="lab">How furnished</div>
+    <div class="chips" data-k="density"></div>
+    <div class="lab">Extras</div>
+    <div class="chips" data-k="extras" data-multi="1"></div>
+    <div class="lab">View outside the window</div>
+    <div class="chips" data-k="view"></div>
+    <div class="lab">Photo style</div>
+    <div class="chips" data-k="photo"></div>
+  </div></details>
+
+  <details id="dExp"><summary>Expert notes <small>free text</small></summary><div class="inner">
+    <div class="lab">Add to the prompt</div>
+    <textarea id="extra" placeholder="e.g. walnut sideboard under the window, round travertine coffee table"></textarea>
+    <div class="lab">Avoid</div>
+    <textarea id="avoid" placeholder="e.g. no rugs, no gold accents"></textarea>
+  </div></details>
+  <p class="note">NCS colour names are approximate. Prompts are written in English, which image models follow best.</p>
+</section>
+
+<aside class="side" id="side">
+  <div class="out">
+    <div class="ohead">
+      <div class="tabs" id="tabs"></div>
+      <div class="row"><button class="btn" id="copy">Copy prompt</button></div>
+    </div>
+    <pre id="prompt"></pre>
+  </div>
+  <div class="row"><button class="btn ghost" id="reset">Reset to style</button></div>
+</aside>
+</div></main>
+<div class="bar"><button class="btn ghost" id="showP">Show prompt</button><button class="btn" id="copy2">Copy prompt</button></div>
+
+<script>
+{
+const O={
+ input:[['3d','3D screenshot'],['clay','Clay render'],['photo','Room photo'],['sketch','Hand sketch']],
+ room:[['living room','Living room'],['kitchen','Kitchen'],['bedroom','Bedroom'],['bathroom','Bathroom'],['home office','Home office'],['dining room','Dining room']],
+ mood:[['soft overcast morning light through the windows, gentle diffuse shadows','Overcast morning'],['bright midday daylight with crisp sun patches on the floor','Bright midday'],['warm low golden-hour sunlight raking across the room, long soft shadows','Golden hour'],['evening, dark outside, warm interior lamps switched on, cosy pools of light','Evening, lamps on'],['blue hour dusk outside, balanced with warm interior lighting','Blue hour']],
+ metal:[['matte black','Matte black'],['brushed brass','Brushed brass'],['brushed stainless steel','Steel'],['chrome','Chrome'],['bronze','Bronze']],
+ lamps:[['pendant lamps','Pendants'],['hidden LED strips','LED strips'],['recessed ceiling spots','Ceiling spots'],['a floor lamp','Floor lamp'],['table lamps','Table lamps']],
+ kelvin:[['warm white 2700K','Warm 2700K'],['neutral white 3500K','Neutral 3500K'],['cool white 4000K','Cool 4000K']],
+ density:[['empty','Empty'],['minimal','Minimal'],['staged','Fully staged']],
+ extras:[['plants','Plants'],['textiles','Rugs and textiles'],['books','Books and objects'],['art','Wall art']],
+ view:[['a calm green garden','Greenery'],['a city skyline','City'],['the sea','Sea'],['soft neutral blurred landscape','Neutral']],
+ photo:[['high-end architectural magazine photograph, straight verticals, natural colours','Architectural magazine'],['warm lifestyle interior photograph, inviting and lived-in','Warm lifestyle'],['moody editorial photograph with deep shadows and rich contrast','Moody editorial']]
+};
+const LEVEL=[['materials','Materials and light','furniture stays'],['furniture','Restyle furniture','walls stay'],['full','Full redesign','keeps layout']];
+const MAT={
+ walls:['paint','limewash','Venetian plaster','microcement','wood slat panels','wallpaper','brick'],
+ ceiling:['smooth plaster','paint','exposed concrete','wooden beams','wood slats'],
+ floor:['oak planks','herringbone oak parquet','polished concrete','terrazzo','large-format stone tiles','microcement'],
+ fronts:['handleless matte lacquer','oak veneer','fluted wood','shaker painted'],
+ counter:['white marble','dark granite','quartz composite','oak butcher block','stainless steel'],
+ tiles:['large-format stone tiles','zellige tiles','small square mosaic','terrazzo','microcement']
+};
+const SHEEN=['matte','satin','gloss'];
+const STYLES=[
+ {id:'Japandi',sw:['#e9e3d8','#b9a184','#6b5a47','#2d2a26'],walls:['limewash','S 1005-Y20R','matte'],ceiling:['smooth plaster','S 0502-Y','matte'],floor:['oak planks','S 2020-Y30R','matte'],fronts:['oak veneer','S 2020-Y30R','matte'],counter:['quartz composite','S 1002-Y','matte'],tiles:['large-format stone tiles','S 1505-Y20R','matte'],metal:'matte black',mood:2,kelvin:0,density:1,extras:['plants','textiles'],view:0,photo:0,furn:'low oak furniture, linen upholstery, paper lantern'},
+ {id:'Scandinavian',sw:['#f4f2ee','#d8d2c6','#c9a77c','#3b3f44'],walls:['paint','S 0502-Y','matte'],ceiling:['paint','S 0500-N','matte'],floor:['oak planks','S 1515-Y20R','matte'],fronts:['handleless matte lacquer','S 0502-Y','matte'],counter:['oak butcher block','S 2020-Y30R','matte'],tiles:['small square mosaic','S 0500-N','gloss'],metal:'brushed stainless steel',mood:0,kelvin:0,density:1,extras:['plants','textiles'],view:0,photo:1,furn:'light birch and oak furniture, wool throws, simple shapes'},
+ {id:'Modern minimal',sw:['#f6f6f4','#cfcfcb','#8b8b86','#1d1d1d'],walls:['paint','S 0500-N','matte'],ceiling:['smooth plaster','S 0500-N','matte'],floor:['microcement','S 2002-Y','satin'],fronts:['handleless matte lacquer','S 0500-N','matte'],counter:['white marble','S 0502-Y','satin'],tiles:['large-format stone tiles','S 1002-Y','matte'],metal:'matte black',mood:1,kelvin:1,density:1,extras:['art'],view:1,photo:0,furn:'clean-lined modular sofa, low profile furniture, no clutter'},
+ {id:'Industrial loft',sw:['#9a9690','#6e4b3a','#3a3632','#c08a4a'],walls:['brick','S 5030-Y80R','matte'],ceiling:['exposed concrete','S 4502-Y','matte'],floor:['polished concrete','S 4502-Y','satin'],fronts:['shaker painted','S 7502-B','matte'],counter:['stainless steel','S 3000-N','satin'],tiles:['zellige tiles','S 7502-B','gloss'],metal:'matte black',mood:3,kelvin:0,density:2,extras:['books','plants'],view:1,photo:2,furn:'cognac leather sofa, steel and reclaimed wood pieces, Crittall-style steel windows'},
+ {id:'Mid-century',sw:['#efe6d4','#a8662f','#4d6b4f','#d9a62e'],walls:['paint','S 1010-Y20R','matte'],ceiling:['paint','S 0502-Y','matte'],floor:['herringbone oak parquet','S 3030-Y40R','satin'],fronts:['oak veneer','S 3030-Y40R','satin'],counter:['quartz composite','S 1002-Y','satin'],tiles:['small square mosaic','S 3040-G10Y','gloss'],metal:'brushed brass',mood:2,kelvin:0,density:2,extras:['plants','art','textiles'],view:0,photo:1,furn:'teak sideboard, tapered legs, mustard and olive accents'},
+ {id:'Parisian classic',sw:['#f5f1ea','#e3dccf','#b49a6b','#2b2b2b'],walls:['paint','S 0804-Y30R','satin'],ceiling:['smooth plaster','S 0502-Y','matte'],floor:['herringbone oak parquet','S 2030-Y30R','satin'],fronts:['shaker painted','S 0804-Y30R','satin'],counter:['white marble','S 0502-Y','satin'],tiles:['white marble','S 0502-Y','satin'],metal:'brushed brass',mood:0,kelvin:0,density:2,extras:['art','books'],view:1,photo:0,furn:'wall mouldings, marble fireplace, curved boucle sofa, vintage mirror'},
+ {id:'Wabi-sabi',sw:['#d8cfc2','#a9967f','#7a6a58','#463c33'],walls:['Venetian plaster','S 2010-Y30R','matte'],ceiling:['wooden beams','S 5020-Y50R','matte'],floor:['microcement','S 2005-Y20R','matte'],fronts:['fluted wood','S 4020-Y50R','matte'],counter:['oak butcher block','S 4020-Y50R','matte'],tiles:['microcement','S 2005-Y20R','matte'],metal:'bronze',mood:2,kelvin:0,density:1,extras:['plants','textiles'],view:3,photo:2,furn:'handmade ceramics, low wooden bench, raw linen'}
+];
+const S={input:'3d',room:'living room',style:0,mood:2,level:0,surf:{},metal:'',lamps:[],kelvin:0,density:1,extras:[],view:0,photo:0,variants:null,tab:0};
+const $=q=>document.querySelector(q);
+const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+function surfKeys(){return S.room==='kitchen'?['walls','ceiling','floor','fronts','counter']:S.room==='bathroom'?['walls','ceiling','floor','tiles']:['walls','ceiling','floor']}
+const SNAME={walls:'Walls',ceiling:'Ceiling',floor:'Floor',fronts:'Cabinet fronts',counter:'Countertop',tiles:'Wall tiles'};
+
+function ncs(code){
+ const m=/S?\s*(\d{2})(\d{2})-?\s*([NYRBG])(?:(\d{2})([YRBG]))?/i.exec(code||'');
+ if(!m)return null;
+ const k=+m[1],c=+m[2],h1=m[3].toUpperCase(),p=m[4]?+m[4]:0,h2=m[5]?m[5].toUpperCase():null;
+ const ang={Y:60,R:0,B:240,G:120};let hue=null;
+ if(h1!=='N'&&c>0){let a=ang[h1],b=h2?ang[h2]:a;if(h1==='R'&&h2==='B')a=360;if(h1==='G'&&h2==='Y')a=120;if(h1==='Y'&&h2==='R'){a=60;b=0}hue=(a+(b-a)*p/100+360)%360}
+ const L=Math.max(8,Math.min(97,97-k*0.92-c*0.25)),Sat=hue===null?0:Math.min(70,c*1.5+6);
+ const lw=k<8?'very light':k<20?'light':k<40?'mid-tone':k<60?'dark':'very dark';
+ let fam;
+ if(hue===null||c<3)fam=k<8?'off-white':k<60?'grey':'charcoal';
+ else if(c<=12)fam=(hue<70||hue>330)?(k<8?'warm white':'greige'):hue<170?'sage grey':'cool grey';
+ else fam=hue<20||hue>330?'terracotta red':hue<45?(k>30?'brown':'warm beige'):hue<75?'ochre yellow':hue<170?'green':hue<260?'blue':'purple';
+ const tone=c>35?'saturated ':c>12?'muted ':'';
+ return{hex:`hsl(${hue??40} ${Sat}% ${L}%)`,name:`${lw} ${tone}${fam}`.replace('very light off-white','off-white').replace('light warm white','warm white')}
+}
+
+function applyStyle(i){
+ const st=STYLES[i];S.style=i;S.mood=st.mood;S.kelvin=st.kelvin;S.density=st.density;S.extras=[...st.extras];S.view=st.view;S.photo=st.photo;S.metal=st.metal;
+ S.surf={};for(const k of Object.keys(SNAME))S.surf[k]=[...st[k]];S.variants=null;
+}
+
+function chips(){
+ document.querySelectorAll('.chips[data-k]').forEach(el=>{
+  const k=el.dataset.k,multi=el.dataset.multi;
+  el.innerHTML=O[k].map(([v,l],i)=>{const on=multi?S[k].includes(v):(['mood','kelvin','density','view','photo'].includes(k)?S[k]===i:S[k]===v);return`<button class="chip" data-i="${i}" aria-pressed="${on}">${esc(l)}</button>`}).join('');
+  el.onclick=e=>{const b=e.target.closest('.chip');if(!b)return;const i=+b.dataset.i,v=O[k][i][0];
+   if(multi){S[k]=S[k].includes(v)?S[k].filter(x=>x!==v):[...S[k],v]}
+   else if(['mood','kelvin','density','view','photo'].includes(k))S[k]=i;else S[k]=v;
+   S.variants=null;render()};
+ });
+ $('#styles').innerHTML=STYLES.map((s,i)=>`<button class="tile" data-i="${i}" aria-pressed="${S.style===i}"><div class="sw">${s.sw.map(c=>`<i style="background:${c}"></i>`).join('')}</div>${esc(s.id)}</button>`).join('');
+ $('#level').innerHTML=LEVEL.map(([v,l,d],i)=>`<button data-i="${i}" aria-pressed="${S.level===i}">${l}<span>${d}</span></button>`).join('');
+}
+$('#styles').onclick=e=>{const b=e.target.closest('.tile');if(b){applyStyle(+b.dataset.i);render()}};
+$('#level').onclick=e=>{const b=e.target.closest('button');if(b){S.level=+b.dataset.i;S.variants=null;render()}};
+
+function surfaces(){
+ $('#surfaces').innerHTML=surfKeys().map(k=>{const [m,c,sh]=S.surf[k],n=ncs(c);const list=MAT[k==='walls'?'walls':k];
+  return`<div class="surf" data-k="${k}"><div class="nm">${SNAME[k]}</div>
+  <select data-f="0" aria-label="${SNAME[k]} material">${list.map(x=>`<option${x===m?' selected':''}>${esc(x)}</option>`).join('')}</select>
+  <input type="text" data-f="1" value="${esc(c)}" aria-label="${SNAME[k]} NCS colour" placeholder="NCS e.g. S 1005-Y20R">
+  <select data-f="2" aria-label="${SNAME[k]} sheen">${SHEEN.map(x=>`<option${x===sh?' selected':''}>${x}</option>`).join('')}</select>
+  <div class="swatch" style="background:${n?n.hex:'transparent'}"></div>
+  <div class="ncsname">${n?'Written into the prompt as “'+esc(n.name)+'”':'Not an NCS code, so it goes in as typed'}</div></div>`}).join('');
+}
+$('#surfaces').oninput=e=>{const r=e.target.closest('.surf');if(!r)return;S.surf[r.dataset.k][+e.target.dataset.f]=e.target.value;S.variants=null;
+ if(e.target.dataset.f==='1'){const n=ncs(e.target.value);r.querySelector('.swatch').style.background=n?n.hex:'transparent';r.querySelector('.ncsname').textContent=n?'Written into the prompt as “'+n.name+'”':'Not an NCS code, so it goes in as typed';out()}else{out()}};
+
+function colourText(c){const n=ncs(c);return n?`${n.name} (NCS ${c.replace(/^S\s*/i,'S ')})`:c}
+function surfLine(k){const [m,c,sh]=S.surf[k];return`${SNAME[k].toLowerCase()}: ${sh} ${m} in ${colourText(c)}`}
+
+function build(moodIdx){
+ const st=STYLES[S.style],lv=LEVEL[S.level][0];
+ const inp={'3d':'The attached image is a screenshot of a 3D model (SketchUp/Blender viewport) with simplified textures. Turn it into a photorealistic interior photograph.',clay:'The attached image is an untextured clay render. Apply realistic materials and lighting to turn it into a photorealistic interior photograph.',photo:'The attached image is a photo of an existing room. Redesign it realistically as described below.',sketch:'The attached image is a hand sketch. Read its lines as the room layout and render it as a photorealistic interior photograph.'}[S.input];
+ const keep={materials:'Keep the room geometry, walls, windows, doors, camera angle and every piece of furniture exactly where they are. Change only surface materials, colours and lighting.',furniture:'Keep the architecture, window and door positions and the camera angle exactly as they are. You may replace furniture and decor to match the style.',full:'Keep the room proportions, the camera angle and the positions of windows and doors. Freely redesign furniture, finishes and decor.'}[lv];
+ const k2=keep;
+ const L=[inp,k2,'',`SCENE: ${st.id} ${S.room}.`,'SURFACES:'];
+ surfKeys().forEach(k=>L.push('- '+surfLine(k)));
+ L.push(`- metal details: ${S.metal}`);
+ const dens=['an empty room with no furniture','a minimal, uncluttered room','a fully furnished and styled room'][S.density];
+ if(lv!=='materials')L.push('',`FURNISHING: ${dens}; ${st.furn}.`);
+ const ex=S.extras.map(x=>({plants:'a few real indoor plants',textiles:'natural textiles and a rug',books:'books and ceramic objects',art:'framed abstract art'}[x]));
+ if(ex.length)L.push(`${lv==='materials'?'\n':''}STYLING: add ${ex.join(', ')}.`.replace(/^\n/,'\n'));
+ L.push('',`LIGHTING: ${O.mood[moodIdx][0]}.`);
+ if(S.lamps.length)L.push(`Lamps on: ${S.lamps.join(', ')}, ${O.kelvin[S.kelvin][0]}.`);
+ L.push(`View through the windows: ${O.view[S.view][0]}.`);
+ L.push('',`PHOTOGRAPHY: ${O.photo[S.photo][0]}. Realistic textures, accurate scale, natural reflections.`);
+ const ext=$('#extra').value.trim(),av=$('#avoid').value.trim();
+ if(ext)L.push('',`ALSO: ${ext}`);
+ L.push('',`AVOID: changing the camera or perspective, distorted geometry, text, watermarks, people${av?', '+av:''}.`);
+ return L.join('\n').replace(/\n{3,}/g,'\n\n');
+}
+
+function buildJSON(moodIdx){
+ const st=STYLES[S.style],lv=LEVEL[S.level][0],t=build(moodIdx).split('\n');
+ const surf={};surfKeys().forEach(k=>{const [m,c,sh]=S.surf[k];surf[k]={material:m,finish:sh,colour:colourText(c)}});surf.metal_details=S.metal;
+ const ex=$('#extra').value.trim(),av=$('#avoid').value.trim();
+ const j={task:t[0],preserve:t[1],scene:{room:S.room,style:st.id},surfaces:surf};
+ if(lv!=='materials')j.furnishing={density:O.density[S.density][1].toLowerCase(),pieces:st.furn};
+ if(S.extras.length)j.styling=S.extras;
+ j.lighting={mood:O.mood[moodIdx][0],lamps_on:S.lamps,lamp_colour:S.lamps.length?O.kelvin[S.kelvin][0]:undefined,window_view:O.view[S.view][0]};
+ j.camera='same as attached image';
+ j.photography=O.photo[S.photo][0];
+ if(ex)j.additional=ex;
+ j.avoid=['changing the camera or perspective','distorted geometry','text','watermarks','people',...(av?[av]:[])];
+ return JSON.stringify(j,null,2);
+}
+function out(){
+ const tabs=$('#tabs'),fmt=S.fmt==='json'?buildJSON:build;
+ const sw=`<div class="tabs" style="margin-left:auto">${['text','json'].map(f=>`<button class="chip fmt" data-f="${f}" aria-pressed="${(S.fmt||'text')===f}">${f==='text'?'Text':'JSON'}</button>`).join('')}</div>`;
+ if(S.variants){tabs.innerHTML=S.variants.map((m,i)=>`<button class="chip" data-i="${i}" aria-pressed="${S.tab===i}">${esc(O.mood[m][1])}</button>`).join('')+sw;$('#prompt').textContent=fmt(S.variants[S.tab])}
+ else{tabs.innerHTML='<strong>Prompt</strong>'+sw;$('#prompt').textContent=fmt(S.mood)}
+ const lv=LEVEL[S.level][1];const lb=(k,v)=>(O[k].find(x=>x[0]===v)||O[k][v]||[])[1];$('#tbIn').textContent=lb('input',S.input);$('#tbRoom').textContent=lb('room',S.room);$('#tbStyle').textContent=STYLES[S.style].id;$('#tbMood').textContent=O.mood[S.mood][1];$('#sSurf').textContent=`${surfKeys().length} surfaces, ${S.metal}`;$('#sLight').textContent=S.lamps.length?`${S.lamps.length} lamp type${S.lamps.length>1?'s':''} on`:'daylight only';$('#sStyle').textContent=O.density[S.density][1];
+}
+$('#tabs').onclick=e=>{const b=e.target.closest('.chip');if(!b)return;if(b.dataset.f)S.fmt=b.dataset.f;else S.tab=+b.dataset.i;out()};
+document.querySelectorAll('#form details').forEach(d=>d.addEventListener('toggle',()=>{if(d.open)document.querySelectorAll('#form details').forEach(o=>{if(o!==d)o.open=false})}));
+$('#reset').onclick=()=>{applyStyle(S.style);render()};
+$('#extra').oninput=out;$('#avoid').oninput=out;
+async function copy(btn){const t=$('#prompt').textContent;try{await navigator.clipboard.writeText(t);btn.textContent='Copied'}catch(e){const r=document.createRange();r.selectNodeContents($('#prompt'));const s=getSelection();s.removeAllRanges();s.addRange(r);btn.textContent='Selected, press copy'}setTimeout(()=>btn.textContent='Copy prompt',1600)}
+$('#copy').onclick=e=>copy(e.target);$('#copy2').onclick=e=>{$('#side').classList.add('showout');copy(e.target)};
+$('#showP').onclick=e=>{const s=$('#side').classList.toggle('showout');e.target.textContent=s?'Hide prompt':'Show prompt';if(s)$('#side').scrollIntoView({behavior:'smooth'})};
+
+function render(){chips();surfaces();out();
+ $('#exportTip').textContent={'3d':'Tip: in SketchUp use File › Export › 2D Graphic, in Blender the viewport render (View › Viewport Render Image). Set the camera angle you want before exporting, and hide guides and axes.',clay:'Tip: a soft grey clay render with real shadows gives Gemini the clearest geometry. Set the final camera angle before rendering.',photo:'Tip: take the photo from the exact angle you want in the final image, at chest height, wide but not fisheye. Gemini keeps your viewpoint.',sketch:'Tip: a clean line drawing with the windows marked works best. Photograph it flat, in daylight.'}[S.input];
+}
+applyStyle(0);render();
+}
+</script>
+
+</body>
+</html>
