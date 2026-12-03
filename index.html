@@ -3,6 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
 <meta name="description" content="Build ready-to-paste Gemini (Nano Banana) prompts for interior visualisations from a 3D screenshot, clay render, photo or sketch.">
 <title>ArchViz Prompt Builder</title>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..100,400..700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
@@ -90,6 +92,9 @@ pre{margin:0;padding:16px;white-space:pre-wrap;overflow-wrap:anywhere;font:14px/
 .bar{display:none}
 @media(max-width:899px){.bar{display:flex;position:sticky;bottom:0;gap:8px;padding:10px max(16px,env(safe-area-inset-left,0px)) calc(10px + env(safe-area-inset-bottom,0px));background:var(--bg);border-top:1px solid var(--ink)}.bar .btn{flex:1}}
 .note{font-size:13px;color:var(--mut);margin-top:20px}
+.brand{display:flex;align-items:center;gap:clamp(12px,1.6vw,18px);margin-bottom:10px}
+.brand h1{margin:0}
+.mark{width:clamp(40px,5vw,58px);height:clamp(40px,5vw,58px);flex:none;color:var(--ink)}
 .tb-side{display:none;border-bottom:1px solid var(--ink);margin-bottom:0}
 @media(max-width:899px){header .tb{display:none}.side.showout .tb-side{display:grid}}
 .head{position:relative}
@@ -103,7 +108,7 @@ pre{margin:0;padding:16px;white-space:pre-wrap;overflow-wrap:anywhere;font:14px/
 <body>
 <header class="band"><div class="wrap head">
 <button class="theme" id="theme" type="button" aria-label="Switch colour theme"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M8 1.5a6.5 6.5 0 0 1 0 13z" fill="currentColor"/></svg><span id="themeLbl">Dark</span></button>
-<div><h1>ArchViz Prompt Builder</h1>
+<div><div class="brand"><svg class="mark" viewBox="0 0 64 64" aria-hidden="true"><path d="M4 18V4H18M46 4H60V18M60 46V60H46M18 60H4V46" fill="none" stroke="currentColor" stroke-width="4"/><path d="M12 12L24 24M52 12L40 24M52 52L40 40M12 52L24 40" stroke="currentColor" stroke-width="1.5"/><rect x="24" y="24" width="16" height="16" fill="var(--acc)"/></svg><h1>ArchViz Prompt Builder</h1></div>
 <p>Set the brief, paste the prompt into Gemini (Nano Banana).</p></div>
 <div class="tb" aria-label="Current brief"><div><small>Input</small><b data-tb="in"></b></div><div><small>Room</small><b data-tb="room"></b></div><div><small>Style</small><b data-tb="style"></b></div><div><small>Light</small><b data-tb="mood"></b></div></div>
 </div></header>
