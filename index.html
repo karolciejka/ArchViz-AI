@@ -90,11 +90,17 @@ pre{margin:0;padding:16px;white-space:pre-wrap;overflow-wrap:anywhere;font:14px/
 .bar{display:none}
 @media(max-width:899px){.bar{display:flex;position:sticky;bottom:0;gap:8px;padding:10px max(16px,env(safe-area-inset-left,0px)) calc(10px + env(safe-area-inset-bottom,0px));background:var(--bg);border-top:1px solid var(--ink)}.bar .btn{flex:1}}
 .note{font-size:13px;color:var(--mut);margin-top:20px}
+.head{position:relative}
+.theme{position:absolute;top:calc(-1*clamp(12px,2.5vw,28px));right:0;display:flex;align-items:center;gap:8px;min-height:40px;padding:6px 12px;font:500 14px Archivo,sans-serif;color:var(--ink);background:var(--bg);border:1px solid var(--ink);border-radius:2px;cursor:pointer}
+.theme:hover{background:var(--sel);color:var(--selInk)}
+.theme svg{width:16px;height:16px}
+@media(max-width:600px){.head{padding-top:44px}.theme{top:-8px}}
 </style>
 
 </head>
 <body>
 <header class="band"><div class="wrap head">
+<button class="theme" id="theme" type="button" aria-label="Switch colour theme"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M8 1.5a6.5 6.5 0 0 1 0 13z" fill="currentColor"/></svg><span id="themeLbl">Dark</span></button>
 <div><h1>ArchViz Prompt Builder</h1>
 <p>Set the brief, paste the prompt into Gemini (Nano Banana).</p></div>
 <div class="tb" aria-label="Current brief"><div><small>Input</small><b id="tbIn"></b></div><div><small>Room</small><b id="tbRoom"></b></div><div><small>Style</small><b id="tbStyle"></b></div><div><small>Light</small><b id="tbMood"></b></div></div>
@@ -309,6 +315,12 @@ function render(){chips();surfaces();out();
  $('#exportTip').textContent={'3d':'Tip: in SketchUp use File › Export › 2D Graphic, in Blender the viewport render (View › Viewport Render Image). Set the camera angle you want before exporting, and hide guides and axes.',clay:'Tip: a soft grey clay render with real shadows gives Gemini the clearest geometry. Set the final camera angle before rendering.',photo:'Tip: take the photo from the exact angle you want in the final image, at chest height, wide but not fisheye. Gemini keeps your viewpoint.',sketch:'Tip: a clean line drawing with the windows marked works best. Photograph it flat, in daylight.'}[S.input];
 }
 applyStyle(0);render();
+const root=document.documentElement,mq=matchMedia('(prefers-color-scheme: dark)');
+const isDark=()=>root.dataset.theme?root.dataset.theme==='dark':mq.matches;
+const setLbl=()=>{$('#themeLbl').textContent=isDark()?'Light':'Dark'};
+try{const t=localStorage.getItem('archviz-theme');if(t)root.dataset.theme=t}catch(e){}
+setLbl();mq.addEventListener?.('change',setLbl);
+$('#theme').onclick=()=>{const t=isDark()?'light':'dark';root.dataset.theme=t;try{localStorage.setItem('archviz-theme',t)}catch(e){}setLbl()};
 }
 </script>
 
