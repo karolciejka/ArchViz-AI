@@ -111,8 +111,6 @@ pre{margin:0;padding:16px;white-space:pre-wrap;overflow-wrap:anywhere;font:14px/
     <div class="chips" data-k="room"></div>
     <div class="lab">Style <small>fills in materials and mood</small></div>
     <div class="tiles" id="styles"></div>
-    <div class="lab">Light mood</div>
-    <div class="chips" data-k="mood"></div>
     <div class="lab">How much may the AI change?</div>
     <div class="seg" id="level"></div>
   </div>
@@ -124,6 +122,8 @@ pre{margin:0;padding:16px;white-space:pre-wrap;overflow-wrap:anywhere;font:14px/
   </div></details>
 
   <details id="dLight"><summary>Lighting <small id="sLight"></small></summary><div class="inner">
+    <div class="lab">Light mood</div>
+    <div class="chips" data-k="mood"></div>
     <div class="lab">Lamps switched on</div>
     <div class="chips" data-k="lamps" data-multi="1"></div>
     <div class="lab">Colour temperature of lamps</div>
@@ -295,7 +295,7 @@ function out(){
  const sw=`<div class="tabs" style="margin-left:auto">${['text','json'].map(f=>`<button class="chip fmt" data-f="${f}" aria-pressed="${(S.fmt||'text')===f}">${f==='text'?'Text':'JSON'}</button>`).join('')}</div>`;
  if(S.variants){tabs.innerHTML=S.variants.map((m,i)=>`<button class="chip" data-i="${i}" aria-pressed="${S.tab===i}">${esc(O.mood[m][1])}</button>`).join('')+sw;$('#prompt').textContent=fmt(S.variants[S.tab])}
  else{tabs.innerHTML='<strong>Prompt</strong>'+sw;$('#prompt').textContent=fmt(S.mood)}
- const lv=LEVEL[S.level][1];const lb=(k,v)=>(O[k].find(x=>x[0]===v)||O[k][v]||[])[1];$('#tbIn').textContent=lb('input',S.input);$('#tbRoom').textContent=lb('room',S.room);$('#tbStyle').textContent=STYLES[S.style].id;$('#tbMood').textContent=O.mood[S.mood][1];$('#sSurf').textContent=`${surfKeys().length} surfaces, ${S.metal}`;$('#sLight').textContent=S.lamps.length?`${S.lamps.length} lamp type${S.lamps.length>1?'s':''} on`:'daylight only';$('#sStyle').textContent=O.density[S.density][1];
+ const lv=LEVEL[S.level][1];const lb=(k,v)=>(O[k].find(x=>x[0]===v)||O[k][v]||[])[1];$('#tbIn').textContent=lb('input',S.input);$('#tbRoom').textContent=lb('room',S.room);$('#tbStyle').textContent=STYLES[S.style].id;$('#tbMood').textContent=O.mood[S.mood][1];$('#sSurf').textContent=`${surfKeys().length} surfaces, ${S.metal}`;$('#sLight').textContent=O.mood[S.mood][1]+(S.lamps.length?`, ${S.lamps.length} lamp type${S.lamps.length>1?'s':''}`:'');$('#sStyle').textContent=O.density[S.density][1];
 }
 $('#tabs').onclick=e=>{const b=e.target.closest('.chip');if(!b)return;if(b.dataset.f)S.fmt=b.dataset.f;else S.tab=+b.dataset.i;out()};
 document.querySelectorAll('#form details').forEach(d=>d.addEventListener('toggle',()=>{if(d.open)document.querySelectorAll('#form details').forEach(o=>{if(o!==d)o.open=false})}));
