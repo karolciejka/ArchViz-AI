@@ -154,7 +154,7 @@ pre{margin:0;padding:16px;white-space:pre-wrap;overflow-wrap:anywhere;font:14px/
   <div class="out">
     <div class="ohead">
       <div class="tabs" id="tabs"></div>
-      <div class="row"><button class="btn ghost" id="vary">3 light variants</button><button class="btn" id="copy">Copy prompt</button></div>
+      <div class="row"><button class="btn" id="copy">Copy prompt</button></div>
     </div>
     <pre id="prompt"></pre>
   </div>
@@ -299,7 +299,6 @@ function out(){
 }
 $('#tabs').onclick=e=>{const b=e.target.closest('.chip');if(!b)return;if(b.dataset.f)S.fmt=b.dataset.f;else S.tab=+b.dataset.i;out()};
 document.querySelectorAll('#form details').forEach(d=>d.addEventListener('toggle',()=>{if(d.open)document.querySelectorAll('#form details').forEach(o=>{if(o!==d)o.open=false})}));
-$('#vary').onclick=()=>{const others=[0,2,3].includes(S.mood)?[0,2,3]:[S.mood,2,3];S.variants=others;S.tab=0;out()};
 $('#reset').onclick=()=>{applyStyle(S.style);render()};
 $('#extra').oninput=out;$('#avoid').oninput=out;
 async function copy(btn){const t=$('#prompt').textContent;try{await navigator.clipboard.writeText(t);btn.textContent='Copied'}catch(e){const r=document.createRange();r.selectNodeContents($('#prompt'));const s=getSelection();s.removeAllRanges();s.addRange(r);btn.textContent='Selected, press copy'}setTimeout(()=>btn.textContent='Copy prompt',1600)}
