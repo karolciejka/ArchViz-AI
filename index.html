@@ -433,7 +433,7 @@ $('#theme').onclick=()=>{const t=isDark()?'light':'dark';root.dataset.theme=t;tr
    Answers go to a Google Form (responses land in its Google Sheet). To connect one, paste the form's
    pre-filled link below. Create it with short-answer questions and pre-fill each one with its key as the
    answer: result, issues, next, who, note, brief, email, lang. Until a link is set, the feedback UI stays hidden. */
-const FEEDBACK_FORM='';
+const FEEDBACK_FORM='https://docs.google.com/forms/d/e/1FAIpQLSe8JkrDk2BRn5h3Q2DvsCwUu74AHAa36fmvfN1ccdxA1JKCQg/viewform?usp=pp_url&entry.1898063080=result&entry.1989601877=issues&entry.1720091202=next&entry.112389855=who&entry.1694715579=note&entry.1433447631=brief&entry.708231115=email&entry.1224802626=lang';
 const FB=(()=>{try{const u=new URL(FEEDBACK_FORM),m={};u.searchParams.forEach((v,k)=>{if(k.startsWith('entry.'))m[v.trim().toLowerCase()]=k});
  return{action:u.origin+u.pathname.replace(/\/viewform$/,'/formResponse'),map:m}}catch(e){return null}})();
 if(!FB)root.classList.add('nofb');

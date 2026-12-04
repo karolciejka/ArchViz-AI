@@ -17,7 +17,7 @@ To connect it:
 2. Menu ⋮ › **Get pre-filled link**. Type each question's key as its answer: `result`, `issues`, `next`, `who`, `note`, `brief`, `email`, `lang`. Press **Get link** and copy it.
 3. Paste the link into `FEEDBACK_FORM` near the end of `index.html`.
 
-Until a link is set, the feedback UI stays hidden.
+Until a link is set, the feedback UI stays hidden. The live form is already connected.
 
 ## Run
 Open `index.html` in a browser, or publish with GitHub Pages (Settings > Pages > Deploy from branch `main`, folder `/`).
