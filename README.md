@@ -9,6 +9,16 @@ A single-page tool for architects and interior designers. Attach your view (Sket
 - **Text or JSON** prompt output with a one-click copy.
 - The camera is always kept from the attached image. Set the view in your 3D software or photo before exporting.
 
+## Feedback
+A **Give feedback** button in the header, a "Did it work in Gemini?" check shown once after the first copy, and a **Rate this prompt** bar under the prompt. Answers (result, what went wrong, what to build next, who they are, a note, the current brief and an optional email) go to a Google Form, so they land in a Google Sheet with no backend.
+
+To connect it:
+1. Create a Google Form with eight **Short answer** questions: Result, Issues, Next, Who, Note, Brief, Email, Language. Set none of them as required.
+2. Menu ⋮ › **Get pre-filled link**. Type each question's key as its answer: `result`, `issues`, `next`, `who`, `note`, `brief`, `email`, `lang`. Press **Get link** and copy it.
+3. Paste the link into `FEEDBACK_FORM` near the end of `index.html`.
+
+Until a link is set, the feedback UI stays hidden.
+
 ## Run
 Open `index.html` in a browser, or publish with GitHub Pages (Settings > Pages > Deploy from branch `main`, folder `/`).
 

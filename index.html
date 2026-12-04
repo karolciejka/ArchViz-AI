@@ -102,12 +102,71 @@ pre{margin:0;padding:16px;white-space:pre-wrap;overflow-wrap:anywhere;font:14px/
 .theme{position:absolute;top:0;right:0;display:flex;align-items:center;justify-content:center;width:40px;height:40px;padding:0;font:500 14px Archivo,sans-serif;color:var(--ink);background:var(--bg);border:1px solid var(--ink);border-radius:2px;cursor:pointer}
 .theme:hover{background:var(--sel);color:var(--selInk)}
 .theme svg{width:18px;height:18px}
-
+/* FEEDBACK redline the tool. Post-copy check in the spec column, full form in a sheet drawer */
+.nofb .fbopen,.nofb .nudge,.nofb .rate{display:none!important}
+.fbopen{position:absolute;top:0;right:48px;height:40px;padding:0 12px 0 11px;display:flex;align-items:center;gap:9px;font:600 15px Archivo,sans-serif;color:#fff;background:var(--acc);border:1px solid var(--acc);border-radius:2px;cursor:pointer}
+.fbopen svg{width:17px;height:17px;flex:none}
+.fbopen em{font:500 12px 'IBM Plex Mono',monospace;font-style:normal;opacity:.85;border-left:1px solid rgb(255 255 255/.45);padding-left:9px}
+.fbopen:hover{filter:brightness(.92)}
+.fbopen.ping{animation:ping 1.6s ease-out 2}
+@keyframes ping{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--acc) 55%,transparent)}100%{box-shadow:0 0 0 12px transparent}}
+@media(prefers-reduced-motion:reduce){.fbopen.ping,.nudge.on{animation:none}}
+@media(max-width:600px){.fbopen em,.fbopen span{display:none}.fbopen{width:40px;padding:0;justify-content:center}.fbopen svg{width:19px;height:19px}}
+.nudge.on+.rate{display:none}
+@media(max-width:899px){body:has(.nudge.on) main{padding-bottom:170px}#rate{scroll-margin-bottom:90px}}
+.rate{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;border:1px dashed var(--acc);padding:10px 12px;background:var(--panel)}
+.rate p{margin:0;font-size:14px}.rate p b{font-weight:600}
+.rate .btn{min-height:38px;padding:6px 14px;font-size:14px}
+.nudge{border:1px solid var(--ink);background:var(--bg);display:none}
+.nudge.on{display:block;animation:nIn .25s ease-out}
+@keyframes nIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.nhead{display:flex;justify-content:space-between;align-items:baseline;gap:8px;padding:10px 12px 8px;border-left:3px solid var(--acc)}
+.nhead b{font:650 18px Archivo,sans-serif;font-stretch:85%}
+.nhead small{font:400 12px 'IBM Plex Mono',monospace;color:var(--mut);margin-left:auto}
+.x{background:none;border:0;color:var(--mut);font:400 20px/1 'IBM Plex Mono',monospace;cursor:pointer;padding:0 2px}
+.x:hover{color:var(--ink)}
+.nudge .seg{border-left:0;border-right:0;border-bottom:0}
+.nfoot{padding:8px 12px;font-size:13px;color:var(--mut);border-top:1px solid var(--hair)}
+.nfoot button{font:inherit;color:var(--ink);background:none;border:0;padding:0;text-decoration:underline;cursor:pointer}
+@media(max-width:899px){.nudge.on{position:fixed;left:0;right:0;bottom:calc(62px + env(safe-area-inset-bottom,0px));z-index:5;border-left:0;border-right:0}}
+.scrim{position:fixed;inset:0;background:rgb(0 0 0/.38);opacity:0;pointer-events:none;transition:opacity .2s;z-index:20}
+.scrim.on{opacity:1;pointer-events:auto}
+.sheet{position:fixed;top:0;right:0;bottom:0;width:min(480px,100%);background:var(--bg);border-left:1px solid var(--ink);z-index:21;transform:translateX(102%);transition:transform .25s ease;display:flex;flex-direction:column}
+.sheet.on{transform:none}
+.shead{padding:18px 20px 0;border-bottom:1px solid var(--ink);background-image:linear-gradient(var(--hair) 1px,transparent 1px),linear-gradient(90deg,var(--hair) 1px,transparent 1px);background-size:24px 24px}
+.shead .top{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.shead h2{font-size:30px;margin:0}
+.shead p{margin:4px 0 14px;color:var(--mut);font-size:14px}
+.stb{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border:1px solid var(--ink);border-bottom:0;margin-bottom:-1px;background:var(--bg)}
+.stb div{padding:6px 10px 8px;border-left:1px solid var(--ink)}.stb div:first-child{border-left:0}
+.stb small{display:block;font-size:11px;color:var(--mut)}.stb b{font:500 13px 'IBM Plex Mono',monospace}
+.sbody{flex:1;overflow:auto;padding:4px 20px 20px}
+.sbody .lab:first-child{margin-top:16px}
+.num{font:500 12px 'IBM Plex Mono',monospace;color:var(--acc);margin-right:6px}
+.why{display:none}.why.on{display:block}
+.brief{border:1px solid var(--line);font:13px/1.55 'IBM Plex Mono',monospace;padding:8px 10px;background:var(--panel);color:var(--mut)}
+.brief.off{opacity:.4;text-decoration:line-through}
+.chk{display:flex;gap:10px;align-items:flex-start;font-size:14px;margin-top:10px;cursor:pointer}
+.chk input{width:18px;height:18px;margin:2px 0 0;accent-color:var(--acc);flex:none}
+input[type=email]{width:100%;font:15px 'IBM Plex Mono',monospace;padding:9px 10px;border:1px solid var(--line);border-radius:2px;background:var(--bg);color:var(--ink)}
+.sfoot{border-top:1px solid var(--ink);padding:12px 20px calc(12px + env(safe-area-inset-bottom,0px));display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.sfoot small{color:var(--mut);font-size:12px;max-width:26ch}
+.sfoot .btn[disabled]{opacity:.35;cursor:not-allowed}
+.done{display:none;padding:28px 20px}.done.on{display:block}
+.stamp{border:2px solid var(--acc);color:var(--acc);display:inline-block;padding:10px 14px;font:500 13px/1.5 'IBM Plex Mono',monospace;transform:rotate(-2deg);margin-bottom:22px}
+.stamp b{display:block;font:700 22px Archivo,sans-serif;font-stretch:80%;letter-spacing:.06em}
+.done h3{font:650 24px Archivo,sans-serif;font-stretch:80%;margin:0 0 6px}
+.done p{color:var(--mut);margin:0 0 18px;max-width:40ch}
+.ferr{color:var(--acc);font-size:14px;margin:10px 0 0}
+.toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,20px);opacity:0;background:var(--ink);color:var(--bg);font:500 13px 'IBM Plex Mono',monospace;padding:9px 14px;transition:.2s;z-index:30;pointer-events:none}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+[hidden]{display:none!important}
 </style>
 
 </head>
 <body>
 <header class="band"><div class="wrap head">
+<button class="fbopen" id="fbOpen" type="button" aria-haspopup="dialog" aria-label="Give feedback"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 14l1-3.5L11 2.5l2.5 2.5L5.5 13z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><path d="M9.5 4l2.5 2.5" stroke="currentColor" stroke-width="1.5"/></svg><span>Give feedback</span><em>30 s</em></button>
 <button class="theme" id="theme" type="button" aria-label="Switch colour theme"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M8 1.5a6.5 6.5 0 0 1 0 13z" fill="currentColor"/></svg></button>
 <div><div class="brand"><svg class="mark" viewBox="0 0 64 64" aria-hidden="true"><path d="M4 18V4H18M46 4H60V18M60 46V60H46M18 60H4V46" fill="none" stroke="currentColor" stroke-width="4"/><path d="M12 12L24 24M52 12L40 24M52 52L40 40M12 52L24 40" stroke="currentColor" stroke-width="1.5"/><rect x="24" y="24" width="16" height="16" fill="var(--acc)"/></svg><h1>ArchViz<span class="sub">prompt builder</span></h1></div>
 <p>Set the brief, paste the prompt into Gemini (Nano Banana).</p></div>
@@ -173,9 +232,49 @@ pre{margin:0;padding:16px;white-space:pre-wrap;overflow-wrap:anywhere;font:14px/
     </div>
     <pre id="prompt"></pre>
   </div>
+  <div class="nudge" id="nudge" role="region" aria-label="Quick feedback">
+    <div class="nhead"><b>Pasted it into Gemini?</b><small>how did it go</small><button class="x" id="nX" aria-label="Dismiss">×</button></div>
+    <div class="seg" id="nSeg"><button data-r="0">Nailed it<span>use as is</span></button><button data-r="1">Close<span>needed tweaks</span></button><button data-r="2">Missed<span>wrong result</span></button></div>
+    <div class="nfoot">One tap is enough. <button id="nMore">Tell us more</button></div>
+  </div>
+  <div class="rate" id="rate"><p><b>Got a result in Gemini?</b> Tell us if it worked.</p><button class="btn" id="rateBtn" type="button">Rate this prompt</button></div>
   <div class="row"><button class="btn ghost" id="reset">Reset to style</button></div>
 </aside>
 </div></main>
+<div class="scrim" id="scrim"></div>
+<section class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="fbT" aria-hidden="true">
+  <div class="shead">
+    <div class="top"><div><h2 id="fbT">Feedback</h2><p>Mark up the tool. Every note is read by a person.</p></div><button class="x" id="sX" aria-label="Close feedback">×</button></div>
+    <div class="stb"><div><small>Sheet</small><b>FB-01</b></div><div><small>Date</small><b id="fbDate"></b></div><div><small>Rev</small><b>A</b></div></div>
+  </div>
+  <form id="fbForm" class="sbody" novalidate>
+    <div class="lab"><span><span class="num">01</span>How did the prompt do in Gemini?</span></div>
+    <div class="seg" id="fRes"><button type="button" data-r="0">Nailed it<span>use as is</span></button><button type="button" data-r="1">Close<span>needed tweaks</span></button><button type="button" data-r="2">Missed<span>wrong result</span></button></div>
+    <div class="why" id="why">
+      <div class="lab"><span><span class="num">02</span>What went wrong?</span><small>pick any</small></div>
+      <div class="chips" data-fk="issues" data-multi="1"></div>
+    </div>
+    <div class="lab"><span><span class="num" data-n="next">02</span>What should we build next?</span><small>up to 2</small></div>
+    <div class="chips" data-fk="next" data-multi="2"></div>
+    <div class="lab"><span><span class="num" data-n="who">03</span>You are</span></div>
+    <div class="chips" data-fk="who"></div>
+    <div class="lab"><span><span class="num" data-n="note">04</span>Anything else?</span><small>optional</small></div>
+    <textarea id="fNote" placeholder="e.g. Gemini kept turning the oak floor grey, or: I need exteriors for a client next week"></textarea>
+    <label class="chk"><input type="checkbox" id="fBrief" checked><span>Attach my current brief so you can reproduce it<br><small style="color:var(--mut)">settings only, never your image</small></span></label>
+    <div class="brief" id="fBriefTxt"></div>
+    <label class="chk"><input type="checkbox" id="fNotify"><span>Tell me when new features ship</span></label>
+    <div id="mailWrap" hidden style="margin-top:8px"><input type="email" id="fMail" placeholder="you@studio.com" autocomplete="email" aria-label="Email"></div>
+    <p class="ferr" id="fErr" role="alert" hidden></p>
+  </form>
+  <div class="done" id="done">
+    <div class="stamp"><b>RECEIVED</b><span id="stampTxt"></span></div>
+    <h3>Thank you, noted.</h3>
+    <p id="doneTxt">This goes straight into what we build next.</p>
+    <div class="row"><button class="btn ghost" id="dClose" type="button">Back to the brief</button></div>
+  </div>
+  <div class="sfoot" id="sfoot"><small>No account needed. Anonymous unless you add an email.</small><button class="btn" id="fSend" type="button" disabled>Send feedback</button></div>
+</section>
+<div class="toast" id="toast" role="status"></div>
 <div class="bar"><button class="btn ghost" id="showP">Show prompt</button><button class="btn" id="copy2">Copy prompt</button></div>
 
 <script>
@@ -330,6 +429,72 @@ const setLbl=()=>{const l=isDark()?'Switch to light mode':'Switch to dark mode';
 try{const t=localStorage.getItem('archviz-theme');if(t)root.dataset.theme=t}catch(e){}
 setLbl();mq.addEventListener?.('change',setLbl);
 $('#theme').onclick=()=>{const t=isDark()?'light':'dark';root.dataset.theme=t;try{localStorage.setItem('archviz-theme',t)}catch(e){}setLbl()};
+/* ---- FEEDBACK ----
+   Answers go to a Google Form (responses land in its Google Sheet). To connect one, paste the form's
+   pre-filled link below. Create it with short-answer questions and pre-fill each one with its key as the
+   answer: result, issues, next, who, note, brief, email, lang. Until a link is set, the feedback UI stays hidden. */
+const FEEDBACK_FORM='';
+const FB=(()=>{try{const u=new URL(FEEDBACK_FORM),m={};u.searchParams.forEach((v,k)=>{if(k.startsWith('entry.'))m[v.trim().toLowerCase()]=k});
+ return{action:u.origin+u.pathname.replace(/\/viewform$/,'/formResponse'),map:m}}catch(e){return null}})();
+if(!FB)root.classList.add('nofb');
+const F={res:null,issues:[],next:[],who:null},FO={
+ res:['Nailed it','Close','Missed'],
+ issues:[['camera','Camera or angle moved'],['layout','Walls or windows changed'],['colour','Wrong colours'],['material','Wrong materials'],['furniture','Furniture changed'],['fake','Looks like CGI'],['ignored','Ignored my notes'],['other','Something else']],
+ next:[['exterior','Exteriors and facades'],['generate','Generate here, no Gemini'],['colour','Colour picker'],['save','Save and share briefs'],['styles','More styles'],['commercial','Offices and retail']],
+ who:[['architect','Architect'],['interior','Interior designer'],['student','Student'],['viz','3D visualiser'],['home','Homeowner'],['other','Other']]};
+const LG=(navigator.languages&&navigator.languages[0]||navigator.language||'en').split('-')[0].toLowerCase();
+if(LG!=='en'){let nm=LG;try{nm=new Intl.DisplayNames([LG],{type:'language'}).of(LG)||LG}catch(e){}
+ FO.next.push(['lang-'+LG,`Language: ${nm.charAt(0).toUpperCase()+nm.slice(1)}`])}
+const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+F.who=store.get('archviz-fb-who');
+const recent=()=>Date.now()-(+store.get('archviz-fb-sent')||0)<3*864e5;
+let shown=recent(),sent=false;
+const sheet=$('#sheet'),scrim=$('#scrim'),nudge=$('#nudge'),today=()=>new Date().toLocaleDateString('en-GB').replace(/\//g,'.');
+function fchips(){document.querySelectorAll('.chips[data-fk]').forEach(el=>{const k=el.dataset.fk,m=+el.dataset.multi||0;
+ el.innerHTML=FO[k].map(([v,l])=>{const on=m?F[k].includes(v):F[k]===v;return`<button type="button" class="chip" data-v="${v}" aria-pressed="${on}">${esc(l)}</button>`}).join('');
+ el.onclick=e=>{const b=e.target.closest('.chip');if(!b)return;const v=b.dataset.v;
+  if(m){if(F[k].includes(v))F[k]=F[k].filter(x=>x!==v);else{F[k]=[...F[k],v];if(m>1&&F[k].length>m)F[k].shift()}}else F[k]=F[k]===v?null:v;fsync()}})}
+function setRes(r){F.res=r;document.querySelectorAll('#fRes button,#nSeg button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.r===r));fsync()}
+function briefText(){const st=STYLES[S.style];return`${O.input.find(x=>x[0]===S.input)[1]} · ${S.room} · ${st.id}\n${O.mood[S.mood][1]} · ${LEVEL[S.level][1]}\n${surfKeys().map(k=>`${k} ${S.surf[k][2]} ${S.surf[k][0]} ${S.surf[k][1]}`).join('\n')}\nmetal ${S.metal}`}
+function fsync(){fchips();const w=F.res>0;$('#why').classList.toggle('on',w);
+ const n=w?['03','04','05']:['02','03','04'];['next','who','note'].forEach((k,i)=>$(`[data-n="${k}"]`).textContent=n[i]);
+ $('#fBriefTxt').innerHTML=esc(briefText()).replace(/\n/g,'<br>');
+ $('#fBriefTxt').classList.toggle('off',!$('#fBrief').checked);
+ $('#mailWrap').hidden=!$('#fNotify').checked;
+ $('#fSend').disabled=!(F.res!==null||F.next.length||F.who||$('#fNote').value.trim());}
+function openSheet(){$('#fbDate').textContent=today();
+ $('#fbForm').hidden=sent;$('#sfoot').hidden=sent;$('#done').classList.toggle('on',sent);$('#fErr').hidden=true;
+ fsync();scrim.classList.add('on');sheet.classList.add('on');sheet.setAttribute('aria-hidden','false');setTimeout(()=>(sent?$('#dClose'):$('#fRes button')).focus(),260)}
+function closeSheet(){scrim.classList.remove('on');sheet.classList.remove('on');sheet.setAttribute('aria-hidden','true');$('#fbOpen').focus({preventScroll:true})}
+function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('on');setTimeout(()=>e.classList.remove('on'),2400)}
+function send(full){
+ const lab=(k,v)=>(FO[k].find(x=>x[0]===v)||[v,v])[1];
+ const mail=full&&$('#fNotify').checked?$('#fMail').value.trim():'';
+ const d={result:F.res===null?'':FO.res[F.res],issues:F.res>0?F.issues.map(v=>lab('issues',v)).join(', '):'',next:F.next.map(v=>lab('next',v)).join(', '),
+  who:F.who?lab('who',F.who):'',note:full?$('#fNote').value.trim():'',brief:!full||$('#fBrief').checked?briefText():'',email:mail,lang:(navigator.language||'')};
+ const body=new URLSearchParams();for(const[k,v]of Object.entries(d))if(v&&FB.map[k])body.append(FB.map[k],v);
+ return fetch(FB.action,{method:'POST',mode:'no-cors',body})}
+function markSent(){sent=true;store.set('archviz-fb-sent',Date.now());if(F.who)store.set('archviz-fb-who',F.who);nudge.classList.remove('on');
+ $('#rate').innerHTML='<p><b>Thanks, feedback received.</b> Tried another brief? Rate that one too.</p><button class="btn ghost" type="button" id="rateBtn">Rate again</button>';
+ $('#rateBtn').onclick=()=>{sent=false;Object.assign(F,{res:null,issues:[],next:[]});$('#fNote').value='';setRes(null);openSheet()}}
+$('#fbOpen').onclick=openSheet;$('#rateBtn').onclick=openSheet;$('#sX').onclick=closeSheet;scrim.onclick=closeSheet;$('#dClose').onclick=closeSheet;
+addEventListener('keydown',e=>{if(e.key==='Escape'&&sheet.classList.contains('on'))closeSheet()});
+$('#fRes').onclick=e=>{const b=e.target.closest('button');if(b)setRes(+b.dataset.r)};
+$('#nSeg').onclick=e=>{const b=e.target.closest('button');if(!b)return;setRes(+b.dataset.r);nudge.classList.remove('on');
+ if(+b.dataset.r===0)send(false).then(()=>{markSent();toast('Logged: nailed it. Thank you.')},()=>toast('Could not send. Check your connection.'));else openSheet()};
+$('#nX').onclick=()=>nudge.classList.remove('on');$('#nMore').onclick=()=>{nudge.classList.remove('on');openSheet()};
+['fBrief','fNotify'].forEach(i=>$('#'+i).onchange=fsync);$('#fNote').oninput=fsync;
+$('#fSend').onclick=()=>{const b=$('#fSend'),mail=$('#fNotify').checked?$('#fMail').value.trim():'';
+ if(mail&&!$('#fMail').checkValidity()){$('#fErr').textContent='That email address looks incomplete.';$('#fErr').hidden=false;$('#fMail').focus();return}
+ b.textContent='Sending…';b.disabled=true;$('#fErr').hidden=true;
+ send(true).then(()=>{markSent();$('#stampTxt').textContent=`FB-01 · REV A · ${today()}`;
+  $('#doneTxt').textContent=mail?`We will write to ${mail} when something new ships. Nothing else.`:'This goes straight into what we build next.';
+  $('#fbForm').hidden=true;$('#sfoot').hidden=true;$('#done').classList.add('on');$('#dClose').focus()},
+  ()=>{$('#fErr').textContent='Could not send. Check your connection and try again.';$('#fErr').hidden=false;b.disabled=false})
+ .finally(()=>b.textContent='Send feedback')};
+const afterCopy=()=>{if(!FB)return;if(!shown&&!sent){shown=true;setTimeout(()=>nudge.classList.add('on'),900)}if(!sent){const f=$('#fbOpen');f.classList.remove('ping');void f.offsetWidth;f.classList.add('ping')}};
+$('#copy').addEventListener('click',afterCopy);$('#copy2').addEventListener('click',afterCopy);
+fsync();
 }
 </script>
 
