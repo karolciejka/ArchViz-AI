@@ -29,6 +29,8 @@ nav{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid
 nav .wrap{display:flex;align-items:center;gap:20px}
 .logo{display:flex;align-items:center;gap:10px;text-decoration:none;font:650 22px Archivo,sans-serif;font-stretch:80%}
 .logo svg{width:34px;height:34px}
+.logo span{line-height:1}
+.logo small{display:block;font:400 12px/1.2 'IBM Plex Mono',monospace;font-stretch:100%;margin-top:3px;color:var(--mut)}
 .links{display:flex;gap:4px;margin-left:auto;overflow-x:auto}
 .links a{text-decoration:none;font-weight:500;font-size:15px;padding:10px 10px;white-space:nowrap;border-bottom:1px solid transparent}
 .links a:hover{border-color:var(--ink)}
@@ -125,7 +127,7 @@ footer .ph{margin-top:14px}
 <body>
 
 <nav><div class="wrap">
-  <a class="logo" href="#top" aria-label="ArchViz home"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M4 18V4H18M46 4H60V18M60 46V60H46M18 60H4V46" fill="none" stroke="currentColor" stroke-width="4"/><path d="M12 12L24 24M52 12L40 24M52 52L40 40M12 52L24 40" stroke="currentColor" stroke-width="1.5"/><rect x="24" y="24" width="16" height="16" fill="var(--acc)"/></svg>ArchViz</a>
+  <a class="logo" href="#top" aria-label="ArchViz home"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M4 18V4H18M46 4H60V18M60 46V60H46M18 60H4V46" fill="none" stroke="currentColor" stroke-width="4"/><path d="M12 12L24 24M52 12L40 24M52 52L40 40M12 52L24 40" stroke="currentColor" stroke-width="1.5"/><rect x="24" y="24" width="16" height="16" fill="var(--acc)"/></svg><span>ArchViz<small>prompt builder</small></span></a>
   <div class="links"><a href="#how">How it works</a><a href="#examples">Examples</a><a href="#control">What you control</a><a href="#faq">FAQ</a></div>
   <button class="theme" id="theme" type="button" aria-label="Switch colour theme"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M8 1.5a6.5 6.5 0 0 1 0 13z" fill="currentColor"/></svg></button>
   <a class="btn" href="builder.html">Open the builder</a>
