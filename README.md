@@ -1,5 +1,7 @@
 # ArchViz Prompt Builder
 
+`index.html` is the landing page that explains ArchViz and links to the builder. The builder itself is `builder.html`.
+
 A single-page tool for architects and interior designers. Attach your view (SketchUp/Blender screenshot, clay render, room photo or hand sketch) in Gemini (Nano Banana), set the brief here, and paste the generated prompt. No API key, no backend.
 
 ## Features
@@ -15,11 +17,11 @@ A **Give feedback** button in the header, a "Did it work in Gemini?" check shown
 To connect it:
 1. Create a Google Form with eight **Short answer** questions: Result, Issues, Next, Who, Note, Brief, Email, Language. Set none of them as required.
 2. Menu ⋮ › **Get pre-filled link**. Type each question's key as its answer: `result`, `issues`, `next`, `who`, `note`, `brief`, `email`, `lang`. Press **Get link** and copy it.
-3. Paste the link into `FEEDBACK_FORM` near the end of `index.html`.
+3. Paste the link into `FEEDBACK_FORM` near the end of `builder.html`.
 
 Until a link is set, the feedback UI stays hidden. The live form is already connected.
 
 ## Run
-Open `index.html` in a browser, or publish with GitHub Pages (Settings > Pages > Deploy from branch `main`, folder `/`).
+Open `index.html` (the landing page) or `builder.html` (the prompt builder) in a browser, or publish with GitHub Pages (Settings > Pages > Deploy from branch `main`, folder `/`).
 
 `architektura.html` is the previous version (v5), kept for reference.

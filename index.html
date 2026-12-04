@@ -2,501 +2,348 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
-<meta name="description" content="Build ready-to-paste Gemini (Nano Banana) prompts for interior visualisations from a 3D screenshot, clay render, photo or sketch.">
-<title>ArchViz Prompt Builder</title>
+<meta name="description" content="ArchViz is a free prompt builder for architects. Attach a SketchUp or Blender screenshot to Gemini (Nano Banana), paste the prompt, and get a photoreal interior with your geometry kept.">
+<title>ArchViz: interior prompts for Gemini</title>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..100,400..700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
 <style>
-/* VOICE work tool for architects: precise, quiet, drafted
-   IDEA a drawing sheet: hairline frame, title block, spec schedule, redline accent
-   PICTURE the live title block and the prompt set like a specification
-   COLOUR pure white paper, near-black ink, hairline greys, redline #e0401c
-   TYPE Archivo (semi-condensed) for headings and UI + IBM Plex Mono for codes and the prompt
-   LAYOUT laptop: title + title block across the top, form left, sticky spec sheet right; phone: stacked with sticky copy bar */
-:root{color-scheme:light dark;--bg:light-dark(#ffffff,#101010);--ink:light-dark(#111111,#ececec);--mut:light-dark(#6a6a6a,#9a9a9a);--line:light-dark(#d6d6d6,#2c2c2c);--hair:light-dark(#ececec,#1c1c1c);--panel:light-dark(#fafafa,#151515);--acc:light-dark(#e0401c,#ff6a43);--sel:light-dark(#111111,#ececec);--selInk:light-dark(#ffffff,#101010);--code:light-dark(#ffffff,#0b0b0b)}
+/* VOICE work tool for architects: precise, quiet, drafted, honest about limits
+   IDEA the same drawing sheet as the builder: grid-paper header, hairline frame, title blocks, spec schedules, one redline
+   PICTURE a before/after slider across the full width: SketchUp-style view on the left, the Gemini result on the right, same geometry
+   COLOUR pure white paper, near-black ink, hairline greys, redline #e0401c; dark mode is the same sheet at night
+   TYPE Archivo semi-condensed for headings and UI + IBM Plex Mono for codes and the prompt
+   LAYOUT laptop: nav, headline with title block beside it, picture full width beneath; phone: headline, picture, title block, then stacked sections */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#101010);--ink:light-dark(#111111,#ececec);--mut:light-dark(#6a6a6a,#9a9a9a);--line:light-dark(#d6d6d6,#2c2c2c);--hair:light-dark(#ececec,#1c1c1c);--panel:light-dark(#fafafa,#151515);--acc:light-dark(#e0401c,#ff6a43);--sel:light-dark(#111111,#ececec);--selInk:light-dark(#ffffff,#101010)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-body{background:var(--bg);color:var(--ink);font:16px/1.5 Archivo,system-ui,sans-serif;font-stretch:92%;overflow-x:clip;margin:0}
-.band{padding-block:clamp(20px,3vw,36px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
-header.band{border-bottom:1px solid var(--ink);background-color:var(--bg);background-image:linear-gradient(var(--hair) 1px,transparent 1px),linear-gradient(90deg,var(--hair) 1px,transparent 1px);background-size:24px 24px;padding-block:clamp(24px,4vw,44px) 0}
-.head{display:grid;grid-template-columns:minmax(0,1fr);gap:20px;align-items:end}
-@media(min-width:900px){.head{grid-template-columns:minmax(0,1fr) minmax(0,520px)}}
-h1{font:650 clamp(34px,4.6vw,52px)/1.02 Archivo,sans-serif;font-stretch:80%;letter-spacing:-.015em;margin:0 0 10px}
-header p{margin:0 0 24px;color:var(--mut);max-width:58ch}
-.tb{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border:1px solid var(--ink);border-bottom:0;background:var(--bg);margin-bottom:-1px}
-.tb div{padding:8px 10px 10px;border-left:1px solid var(--ink)}
-.tb div:first-child{border-left:0}
-.tb small{display:block;font-size:12px;color:var(--mut)}
-.tb b{display:block;font-weight:600;font-size:15px;line-height:1.2;margin-top:2px}
-@media(max-width:600px){.tb{grid-template-columns:repeat(2,minmax(0,1fr))}.tb div:nth-child(3){border-left:0}.tb div:nth-child(n+3){border-top:1px solid var(--ink)}}
+html{scroll-padding-top:72px;scroll-behavior:smooth}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Archivo,system-ui,sans-serif;font-stretch:92%;overflow-x:clip;margin:0}
+a{color:inherit}
+.band{padding-block:clamp(40px,6vw,88px);padding-left:max(5vw,16px);padding-right:max(5vw,16px);border-bottom:1px solid var(--ink)}
 .wrap{max-width:1240px;margin:0 auto}
-.grid{display:grid;grid-template-columns:minmax(0,1fr);gap:36px}
-@media(min-width:900px){.grid{grid-template-columns:minmax(0,1.05fr) minmax(0,1fr)}.side{position:sticky;top:16px;align-self:start}}
-.side{display:flex;flex-direction:column;gap:12px}
-@media(max-width:899px){.out{display:none}.side.showout .out{display:block}}
-h2{font:650 24px/1.15 Archivo,sans-serif;font-stretch:80%;margin:0 0 2px}
-.sec{padding-block:0 18px}
-.lab{font-weight:600;font-size:15px;margin:18px 0 8px;display:flex;justify-content:space-between;gap:8px;align-items:baseline}
-.lab small{font-weight:400;color:var(--mut);font-size:13px}
-.chips{display:flex;flex-wrap:wrap;gap:6px}
-.chip{font:500 15px Archivo,sans-serif;font-stretch:92%;min-height:40px;padding:8px 13px;border-radius:2px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
-.chip:hover{border-color:var(--ink)}
-.chip[aria-pressed=true]{background:var(--sel);color:var(--selInk);border-color:var(--sel)}
-.chip:focus-visible,.tile:focus-visible,button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
-.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(122px,1fr));gap:8px}
-.tile{position:relative;border:1px solid var(--line);border-radius:2px;background:var(--bg);color:var(--ink);padding:6px 6px 8px;cursor:pointer;text-align:left;font:500 14px Archivo,sans-serif}
-.tile .sw{display:grid;grid-template-columns:2fr 1fr 1fr;grid-template-rows:1fr 1fr;height:58px;margin-bottom:7px;gap:2px}
-.tile .sw i:first-child{grid-row:1/3}
-.tile .sw i:last-child{grid-column:2/4}
-.tile:hover{border-color:var(--ink)}
-.tile[aria-pressed=true]{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
-.tile[aria-pressed=true]::after{content:'';position:absolute;top:0;right:0;border-style:solid;border-width:0 14px 14px 0;border-color:transparent var(--acc) transparent transparent}
-.seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border:1px solid var(--ink)}
-.seg button{border:0;border-left:1px solid var(--ink);background:var(--bg);color:var(--ink);padding:10px 10px;font:600 14px/1.25 Archivo,sans-serif;text-align:left;cursor:pointer;min-height:58px}
-.seg button:first-child{border-left:0}
-.seg button span{display:block;font-weight:400;font-size:13px;color:var(--mut)}
-.seg button[aria-pressed=true]{background:var(--sel);color:var(--selInk)}
-.seg button[aria-pressed=true] span{color:inherit;opacity:.75}
-details{border-top:1px solid var(--ink);margin-top:0}
-details:last-of-type{border-bottom:1px solid var(--ink)}
-#dSurf{margin-top:20px}
-summary{cursor:pointer;padding:14px 2px;font:650 19px Archivo,sans-serif;font-stretch:85%;list-style:none;display:flex;justify-content:space-between;gap:10px;align-items:baseline}
-summary::-webkit-details-marker{display:none}
-summary::after{content:'+';font:400 20px 'IBM Plex Mono',monospace;color:var(--ink)}
-details[open] summary::after{content:'−'}
-summary small{font:400 13px 'IBM Plex Mono',monospace;color:var(--mut);margin-left:auto;text-align:right}
-.inner{padding:0 0 18px}
-.surf{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) minmax(0,.8fr) 42px;gap:6px;align-items:center;padding-block:8px;border-top:1px solid var(--hair)}
-.surf:first-child{border-top:0}
-.surf .nm{grid-column:1/-1;font-weight:600;font-size:14px}
-.surf select[data-f="2"]{grid-column:auto!important}
-@media(max-width:520px){.surf{grid-template-columns:minmax(0,1fr) minmax(0,1fr) 42px}.surf select[data-f="0"]{grid-column:1/-1}}
-select,input[type=text],textarea{width:100%;font:16px Archivo,sans-serif;padding:9px 10px;border:1px solid var(--line);border-radius:2px;background:var(--bg);color:var(--ink)}
-input[type=text]{font-family:'IBM Plex Mono',monospace;font-size:15px}
-textarea{min-height:70px;resize:vertical}
-.swatch{width:42px;height:42px;border:1px solid var(--ink)}
-.ncsname{grid-column:1/-1;font-size:13px;color:var(--mut)}
-.tip{border-left:2px solid var(--acc);padding:6px 12px;font-size:14px;margin-top:12px;color:var(--ink);background:var(--panel)}
-.out{border:1px solid var(--ink);background:var(--code)}
-.ohead{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;padding:10px 12px;border-bottom:1px solid var(--ink)}
-.tabs{display:flex;gap:6px;flex-wrap:wrap;flex:1;align-items:center}
-.tabs .chip{min-height:34px;padding:4px 10px;font-size:14px}
-.tabs strong{font:650 18px Archivo,sans-serif!important;font-stretch:85%!important}
-pre{margin:0;padding:16px;white-space:pre-wrap;overflow-wrap:anywhere;font:14px/1.6 'IBM Plex Mono',ui-monospace,monospace;max-height:min(70vh,560px);overflow:auto;background-image:linear-gradient(90deg,var(--hair) 1px,transparent 1px);background-size:100% 100%;background-position:0 0}
-.btn{font:600 15px Archivo,sans-serif;min-height:42px;padding:8px 16px;border-radius:2px;border:1px solid var(--acc);background:var(--acc);color:#fff;cursor:pointer}
-.btn:hover{filter:brightness(.92)}
-.btn.ghost{background:transparent;color:var(--ink);border-color:var(--ink)}
-.row{display:flex;gap:8px;flex-wrap:wrap}
-.bar{display:none}
-@media(max-width:899px){.bar{display:flex;position:sticky;bottom:0;gap:8px;padding:10px max(16px,env(safe-area-inset-left,0px)) calc(10px + env(safe-area-inset-bottom,0px));background:var(--bg);border-top:1px solid var(--ink)}.bar .btn{flex:1}}
-.note{font-size:13px;color:var(--mut);margin-top:20px}
-.brand{display:flex;align-items:center;gap:clamp(12px,1.6vw,18px);margin-bottom:10px}
-.brand h1{margin:0;line-height:.95}
-.brand .sub{display:block;font:400 clamp(14px,1.5vw,18px)/1.2 'IBM Plex Mono',monospace;font-stretch:100%;letter-spacing:0;margin-top:6px}
-.mark{width:clamp(66px,8.4vw,95px);height:clamp(66px,8.4vw,95px);flex:none;color:var(--ink)}
-.tb-side{display:none;border-bottom:1px solid var(--ink);margin-bottom:0}
-@media(max-width:899px){header .tb{display:none}.side.showout .tb-side{display:grid}}
-.head{position:relative}
-.theme{position:absolute;top:0;right:0;display:flex;align-items:center;justify-content:center;width:40px;height:40px;padding:0;font:500 14px Archivo,sans-serif;color:var(--ink);background:var(--bg);border:1px solid var(--ink);border-radius:2px;cursor:pointer}
+.paper{background-image:linear-gradient(var(--hair) 1px,transparent 1px),linear-gradient(90deg,var(--hair) 1px,transparent 1px);background-size:24px 24px}
+nav{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--ink);padding:10px max(5vw,16px)}
+nav .wrap{display:flex;align-items:center;gap:20px}
+.logo{display:flex;align-items:center;gap:10px;text-decoration:none;font:650 22px Archivo,sans-serif;font-stretch:80%}
+.logo svg{width:34px;height:34px}
+.links{display:flex;gap:4px;margin-left:auto;overflow-x:auto}
+.links a{text-decoration:none;font-weight:500;font-size:15px;padding:10px 10px;white-space:nowrap;border-bottom:1px solid transparent}
+.links a:hover{border-color:var(--ink)}
+.theme{display:flex;align-items:center;justify-content:center;width:40px;height:40px;flex:none;padding:0;color:var(--ink);background:var(--bg);border:1px solid var(--ink);border-radius:2px;cursor:pointer}
 .theme:hover{background:var(--sel);color:var(--selInk)}
 .theme svg{width:18px;height:18px}
-/* FEEDBACK redline the tool. Post-copy check in the spec column, full form in a sheet drawer */
-.nofb .fbopen,.nofb .nudge,.nofb .rate{display:none!important}
-.fbopen{position:absolute;top:0;right:48px;height:40px;padding:0 12px 0 11px;display:flex;align-items:center;gap:9px;font:600 15px Archivo,sans-serif;color:#fff;background:var(--acc);border:1px solid var(--acc);border-radius:2px;cursor:pointer}
-.fbopen svg{width:17px;height:17px;flex:none}
-.fbopen em{font:500 12px 'IBM Plex Mono',monospace;font-style:normal;opacity:.85;border-left:1px solid rgb(255 255 255/.45);padding-left:9px}
-.fbopen:hover{filter:brightness(.92)}
-.fbopen.ping{animation:ping 1.6s ease-out 2}
-@keyframes ping{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--acc) 55%,transparent)}100%{box-shadow:0 0 0 12px transparent}}
-@media(prefers-reduced-motion:reduce){.fbopen.ping,.nudge.on{animation:none}}
-@media(max-width:600px){.fbopen em,.fbopen span{display:none}.fbopen{width:40px;padding:0;justify-content:center}.fbopen svg{width:19px;height:19px}}
-.nudge.on+.rate{display:none}
-@media(max-width:899px){body:has(.nudge.on) main{padding-bottom:170px}#rate{scroll-margin-bottom:90px}}
-.rate{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;border:1px dashed var(--acc);padding:10px 12px;background:var(--panel)}
-.rate p{margin:0;font-size:14px}.rate p b{font-weight:600}
-.rate .btn{min-height:38px;padding:6px 14px;font-size:14px}
-.nudge{border:1px solid var(--ink);background:var(--bg);display:none}
-.nudge.on{display:block;animation:nIn .25s ease-out}
-@keyframes nIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
-.nhead{display:flex;justify-content:space-between;align-items:baseline;gap:8px;padding:10px 12px 8px;border-left:3px solid var(--acc)}
-.nhead b{font:650 18px Archivo,sans-serif;font-stretch:85%}
-.nhead small{font:400 12px 'IBM Plex Mono',monospace;color:var(--mut);margin-left:auto}
-.x{background:none;border:0;color:var(--mut);font:400 20px/1 'IBM Plex Mono',monospace;cursor:pointer;padding:0 2px}
-.x:hover{color:var(--ink)}
-.nudge .seg{border-left:0;border-right:0;border-bottom:0}
-.nfoot{padding:8px 12px;font-size:13px;color:var(--mut);border-top:1px solid var(--hair)}
-.nfoot button{font:inherit;color:var(--ink);background:none;border:0;padding:0;text-decoration:underline;cursor:pointer}
-@media(max-width:899px){.nudge.on{position:fixed;left:0;right:0;bottom:calc(62px + env(safe-area-inset-bottom,0px));z-index:5;border-left:0;border-right:0}}
-.scrim{position:fixed;inset:0;background:rgb(0 0 0/.38);opacity:0;pointer-events:none;transition:opacity .2s;z-index:20}
-.scrim.on{opacity:1;pointer-events:auto}
-.sheet{position:fixed;top:0;right:0;bottom:0;width:min(480px,100%);background:var(--bg);border-left:1px solid var(--ink);z-index:21;transform:translateX(102%);transition:transform .25s ease;display:flex;flex-direction:column}
-.sheet.on{transform:none}
-.shead{padding:18px 20px 0;border-bottom:1px solid var(--ink);background-image:linear-gradient(var(--hair) 1px,transparent 1px),linear-gradient(90deg,var(--hair) 1px,transparent 1px);background-size:24px 24px}
-.shead .top{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
-.shead h2{font-size:30px;margin:0}
-.shead p{margin:4px 0 14px;color:var(--mut);font-size:14px}
-.stb{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border:1px solid var(--ink);border-bottom:0;margin-bottom:-1px;background:var(--bg)}
-.stb div{padding:6px 10px 8px;border-left:1px solid var(--ink)}.stb div:first-child{border-left:0}
-.stb small{display:block;font-size:11px;color:var(--mut)}.stb b{font:500 13px 'IBM Plex Mono',monospace}
-.sbody{flex:1;overflow:auto;padding:4px 20px 20px}
-.sbody .lab:first-child{margin-top:16px}
-.num{font:500 12px 'IBM Plex Mono',monospace;color:var(--acc);margin-right:6px}
-.why{display:none}.why.on{display:block}
-.brief{border:1px solid var(--line);font:13px/1.55 'IBM Plex Mono',monospace;padding:8px 10px;background:var(--panel);color:var(--mut)}
-.brief.off{opacity:.4;text-decoration:line-through}
-.chk{display:flex;gap:10px;align-items:flex-start;font-size:14px;margin-top:10px;cursor:pointer}
-.chk input{width:18px;height:18px;margin:2px 0 0;accent-color:var(--acc);flex:none}
-input[type=email]{width:100%;font:15px 'IBM Plex Mono',monospace;padding:9px 10px;border:1px solid var(--line);border-radius:2px;background:var(--bg);color:var(--ink)}
-.sfoot{border-top:1px solid var(--ink);padding:12px 20px calc(12px + env(safe-area-inset-bottom,0px));display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap}
-.sfoot small{color:var(--mut);font-size:12px;max-width:26ch}
-.sfoot .btn[disabled]{opacity:.35;cursor:not-allowed}
-.done{display:none;padding:28px 20px}.done.on{display:block}
-.stamp{border:2px solid var(--acc);color:var(--acc);display:inline-block;padding:10px 14px;font:500 13px/1.5 'IBM Plex Mono',monospace;transform:rotate(-2deg);margin-bottom:22px}
-.stamp b{display:block;font:700 22px Archivo,sans-serif;font-stretch:80%;letter-spacing:.06em}
-.done h3{font:650 24px Archivo,sans-serif;font-stretch:80%;margin:0 0 6px}
-.done p{color:var(--mut);margin:0 0 18px;max-width:40ch}
-.ferr{color:var(--acc);font-size:14px;margin:10px 0 0}
-.toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,20px);opacity:0;background:var(--ink);color:var(--bg);font:500 13px 'IBM Plex Mono',monospace;padding:9px 14px;transition:.2s;z-index:30;pointer-events:none}
-.toast.on{opacity:1;transform:translate(-50%,0)}
-[hidden]{display:none!important}
+.btn{display:inline-flex;align-items:center;justify-content:center;font:600 16px Archivo,sans-serif;min-height:46px;padding:10px 20px;border-radius:2px;border:1px solid var(--acc);background:var(--acc);color:#fff;text-decoration:none;cursor:pointer;white-space:nowrap}
+.btn:hover{filter:brightness(.92)}
+.btn.ghost{background:transparent;color:var(--ink);border-color:var(--ink)}
+.btn.ghost:hover{background:var(--sel);color:var(--selInk);filter:none}
+nav .btn{min-height:40px;padding:8px 14px;font-size:15px}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+@media(max-width:760px){.links{display:none}nav .btn{margin-left:auto}}
+h1{font:650 clamp(38px,5.6vw,68px)/1.0 Archivo,sans-serif;font-stretch:78%;letter-spacing:-.02em;margin:0 0 18px;text-wrap:balance}
+h2{font:650 clamp(30px,3.4vw,44px)/1.05 Archivo,sans-serif;font-stretch:80%;letter-spacing:-.015em;margin:0 0 12px;text-wrap:balance}
+h3{font:650 21px/1.2 Archivo,sans-serif;font-stretch:85%;margin:0 0 6px}
+.lede{font-size:clamp(17px,1.5vw,19px);color:var(--mut);max-width:56ch;margin:0 0 26px}
+.intro{color:var(--mut);max-width:62ch;margin:0 0 32px}
+.hero{border-bottom:1px solid var(--ink);padding:clamp(36px,5vw,72px) max(5vw,16px) 0}
+.htop{display:grid;grid-template-columns:minmax(0,1fr);gap:28px;align-items:end;margin-bottom:clamp(28px,3.5vw,44px)}
+@media(min-width:960px){.htop{grid-template-columns:minmax(0,1.25fr) minmax(0,1fr)}}
+.row{display:flex;gap:10px;flex-wrap:wrap}
+.tb{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));border:1px solid var(--ink);background:var(--bg)}
+.tb div{padding:9px 12px 11px;border-left:1px solid var(--ink);border-top:1px solid var(--ink)}
+.tb div:nth-child(odd){border-left:0}
+.tb div:nth-child(-n+2){border-top:0}
+.tb small{display:block;font-size:13px;color:var(--mut)}
+.tb b{display:block;font-weight:600;font-size:16px;line-height:1.25;margin-top:2px}
+.tb.four{grid-template-columns:repeat(4,minmax(0,1fr))}
+.tb.four div{border-top:0;border-left:1px solid var(--ink)}
+.tb.four div:first-child{border-left:0}
+@media(max-width:600px){.tb.four{grid-template-columns:repeat(2,minmax(0,1fr))}.tb.four div:nth-child(3){border-left:0}.tb.four div:nth-child(n+3){border-top:1px solid var(--ink)}}
+.ba{position:relative;aspect-ratio:16/8.4;max-height:600px;width:100%;border:1px solid var(--ink);border-bottom:0;overflow:hidden;background:#fbfaf6;touch-action:pan-y}
+@media(max-width:600px){.ba{aspect-ratio:4/3.4}.tag{font-size:12px;top:10px}.tag.l{left:10px}.tag.r{right:10px}}
+.ba svg{position:absolute;inset:0;width:100%;height:100%;display:block}
+.ba .after{clip-path:inset(0 0 0 var(--x,50%))}
+.ba input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:ew-resize;margin:0}
+.ba:has(input:focus-visible){outline:2px solid var(--acc);outline-offset:-2px}
+.handle{position:absolute;top:0;bottom:0;left:var(--x,50%);width:0;border-left:1.5px solid #fff;box-shadow:0 0 0 .5px rgba(0,0,0,.5);pointer-events:none}
+.handle i{position:absolute;top:50%;left:0;width:44px;height:44px;transform:translate(-50%,-50%);background:#e0401c;display:grid;place-items:center;color:#fff;font:500 18px 'IBM Plex Mono',monospace;font-style:normal}
+.tag{position:absolute;top:14px;padding:4px 9px;font:500 13px 'IBM Plex Mono',monospace;background:#111;color:#fff;pointer-events:none}
+.tag.l{left:14px}.tag.r{right:14px;background:#fff;color:#111;border:1px solid #111}
+.ph{font-size:13px;color:var(--mut);margin:10px 0 0}
+.hero .ph{padding-bottom:14px}
+.steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border:1px solid var(--ink)}
+.step{padding:20px;border-left:1px solid var(--ink);display:flex;flex-direction:column;gap:10px}
+.step:first-child{border-left:0}
+.step p{margin:0;color:var(--mut)}
+.step .art{height:150px;border:1px solid var(--line);background:var(--panel);display:grid;place-items:center;margin-bottom:6px}
+.step .art svg{width:100%;height:100%}
+.step .n{font:500 13px 'IBM Plex Mono',monospace;color:var(--acc)}
+@media(max-width:820px){.steps{grid-template-columns:minmax(0,1fr)}.step{border-left:0;border-top:1px solid var(--ink)}.step:first-child{border-top:0}}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:16px}
+.chip{font:500 15px Archivo,sans-serif;font-stretch:92%;min-height:44px;padding:8px 14px;border-radius:2px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+.chip:hover{border-color:var(--ink)}
+.chip[aria-pressed=true]{background:var(--sel);color:var(--selInk);border-color:var(--sel)}
+.pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));border:1px solid var(--ink);border-bottom:0}
+.pair figure{margin:0;position:relative;aspect-ratio:16/10;overflow:hidden;background:#fbfaf6}
+.pair figure+figure{border-left:1px solid var(--ink)}
+.pair svg{position:absolute;inset:0;width:100%;height:100%}
+@media(max-width:600px){.pair{grid-template-columns:minmax(0,1fr)}.pair figure+figure{border-left:0;border-top:1px solid var(--ink)}}
+.split{display:grid;grid-template-columns:minmax(0,1fr);gap:36px}
+@media(min-width:960px){.split{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr)}}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{text-align:left;vertical-align:top;padding:11px 12px 11px 0;border-top:1px solid var(--line)}
+thead th{border-top:0;border-bottom:1px solid var(--ink);font-weight:600;font-size:14px;color:var(--mut)}
+td:first-child{font-weight:600;width:24%}
+.sched td:nth-child(3){font-family:'IBM Plex Mono',monospace;font-size:13.5px;color:var(--mut)}
+.cmp td:nth-child(2){background:color-mix(in srgb,var(--acc) 6%,transparent);padding-left:12px}
+.cmp th:nth-child(2){padding-left:12px;color:var(--ink)}
+@media(max-width:600px){table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-top:1px solid var(--line)}.stack td{border:0;padding:3px 0;width:auto!important}.stack td:not(:first-child)::before{content:attr(data-l);display:block;font:400 13px Archivo,sans-serif;color:var(--mut)}.cmp td:nth-child(2){padding-left:8px}}
+pre{margin:0;padding:16px;white-space:pre-wrap;overflow-wrap:anywhere;font:13.5px/1.6 'IBM Plex Mono',ui-monospace,monospace;max-height:520px;overflow:auto}
+.limits{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0;border-top:1px solid var(--ink)}
+.limits div{padding:18px 20px 18px 0;border-bottom:1px solid var(--line)}
+.limits div:nth-child(even){padding-left:20px;border-left:1px solid var(--line)}
+.limits p{margin:0;color:var(--mut)}
+@media(max-width:700px){.limits{grid-template-columns:minmax(0,1fr)}.limits div:nth-child(even){padding-left:0;border-left:0}}
+.tip{border-left:2px solid var(--acc);padding:8px 14px;background:var(--panel);margin-top:18px;max-width:70ch}
+details{border-top:1px solid var(--ink)}
+details:last-of-type{border-bottom:1px solid var(--ink)}
+summary{cursor:pointer;padding:16px 2px;font:650 19px Archivo,sans-serif;font-stretch:85%;list-style:none;display:flex;justify-content:space-between;gap:10px;align-items:baseline}
+summary::-webkit-details-marker{display:none}
+summary::after{content:'+';font:400 20px 'IBM Plex Mono',monospace}
+details[open] summary::after{content:'−'}
+details p{margin:0 0 18px;color:var(--mut);max-width:70ch}
+.cta{display:grid;grid-template-columns:minmax(0,1fr);gap:24px;align-items:end}
+@media(min-width:900px){.cta{grid-template-columns:minmax(0,1.3fr) auto}}
+footer{padding:0 max(5vw,16px) 28px}
+footer .tb{border-top:0}
+footer .tb b a{text-decoration:none;border-bottom:1px solid var(--line)}
+footer .ph{margin-top:14px}
 </style>
-
 </head>
 <body>
-<header class="band"><div class="wrap head">
-<button class="fbopen" id="fbOpen" type="button" aria-haspopup="dialog" aria-label="Give feedback"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 14l1-3.5L11 2.5l2.5 2.5L5.5 13z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><path d="M9.5 4l2.5 2.5" stroke="currentColor" stroke-width="1.5"/></svg><span>Give feedback</span><em>30 s</em></button>
-<button class="theme" id="theme" type="button" aria-label="Switch colour theme"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M8 1.5a6.5 6.5 0 0 1 0 13z" fill="currentColor"/></svg></button>
-<div><div class="brand"><svg class="mark" viewBox="0 0 64 64" aria-hidden="true"><path d="M4 18V4H18M46 4H60V18M60 46V60H46M18 60H4V46" fill="none" stroke="currentColor" stroke-width="4"/><path d="M12 12L24 24M52 12L40 24M52 52L40 40M12 52L24 40" stroke="currentColor" stroke-width="1.5"/><rect x="24" y="24" width="16" height="16" fill="var(--acc)"/></svg><h1>ArchViz<span class="sub">prompt builder</span></h1></div>
-<p>Set the brief, paste the prompt into Gemini (Nano Banana).</p></div>
-<div class="tb" aria-label="Current brief"><div><small>Input</small><b data-tb="in"></b></div><div><small>Room</small><b data-tb="room"></b></div><div><small>Style</small><b data-tb="style"></b></div><div><small>Light</small><b data-tb="mood"></b></div></div>
+
+<nav><div class="wrap">
+  <a class="logo" href="#top" aria-label="ArchViz home"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M4 18V4H18M46 4H60V18M60 46V60H46M18 60H4V46" fill="none" stroke="currentColor" stroke-width="4"/><path d="M12 12L24 24M52 12L40 24M52 52L40 40M12 52L24 40" stroke="currentColor" stroke-width="1.5"/><rect x="24" y="24" width="16" height="16" fill="var(--acc)"/></svg>ArchViz</a>
+  <div class="links"><a href="#how">How it works</a><a href="#examples">Examples</a><a href="#control">What you control</a><a href="#faq">FAQ</a></div>
+  <button class="theme" id="theme" type="button" aria-label="Switch colour theme"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M8 1.5a6.5 6.5 0 0 1 0 13z" fill="currentColor"/></svg></button>
+  <a class="btn" href="builder.html">Open the builder</a>
+</div></nav>
+
+<header class="hero paper" id="top"><div class="wrap">
+  <div class="htop">
+    <div>
+      <h1>Your model, photoreal in Gemini. Geometry kept.</h1>
+      <p class="lede">ArchViz writes the prompt. Attach a SketchUp or Blender screenshot, a clay render or a room photo in Gemini (Nano Banana), paste the prompt, and get an interior visualisation with your walls, windows and camera where you left them.</p>
+      <div class="row"><a class="btn" href="builder.html">Open the builder, free</a><a class="btn ghost" href="#examples">See examples</a></div>
+    </div>
+    <div class="tb" aria-label="At a glance">
+      <div><small>Price</small><b>Free</b></div>
+      <div><small>Account</small><b>None needed</b></div>
+      <div><small>Engine</small><b>Gemini, Nano Banana</b></div>
+      <div><small>Scope</small><b>Interiors</b></div>
+      <div><small>Your image</small><b>Stays in Gemini</b></div>
+      <div><small>Materials and colours</small><b>Per surface, with NCS</b></div>
+    </div>
+  </div>
+  <div class="ba" id="hero" style="--x:50%">
+    <svg class="before" viewBox="0 0 800 420" preserveAspectRatio="xMidYMid slice" aria-hidden="true"></svg>
+    <svg class="after" viewBox="0 0 800 420" preserveAspectRatio="xMidYMid slice" aria-hidden="true"></svg>
+    <span class="tag l">SketchUp screenshot</span><span class="tag r">Gemini result</span>
+    <div class="handle"><i>↔</i></div>
+    <input type="range" min="0" max="100" value="50" aria-label="Compare before and after">
+  </div>
+  <p class="ph">Illustration of a Japandi living room. Real before and after examples are on the way.</p>
 </div></header>
 
-<main class="band"><div class="wrap grid">
-<section id="form">
-  <div class="sec">
-    <h2>Brief</h2>
-    <div class="lab">What are you attaching?</div>
-    <div class="chips" data-k="input"></div>
-    <div class="tip" id="exportTip"></div>
-    <div class="lab">Room</div>
-    <div class="chips" data-k="room"></div>
-    <div class="lab">Style <small>fills in materials and mood</small></div>
-    <div class="tiles" id="styles"></div>
-    <div class="lab">How much may the AI change?</div>
-    <div class="seg" id="level"></div>
+<section class="band" id="how"><div class="wrap">
+  <h2>Three steps, about two minutes</h2>
+  <p class="intro">No plugin, no upload to us, no render settings. The camera comes from your view, so you frame it in your own software first.</p>
+  <div class="steps">
+    <div class="step"><div class="art" id="art1"></div><span class="n">Step 1</span><h3>Export your view</h3><p>Take a screenshot of the SketchUp or Blender viewport, a clay render, a phone photo of the room or a hand sketch. Set the camera now: Gemini keeps it.</p></div>
+    <div class="step"><div class="art" id="art2"></div><span class="n">Step 2</span><h3>Set the brief</h3><p>Pick the room, a style preset and the light. Then give each surface its own material and colour: concrete walls in grey, oak floor in light brown. Add NCS codes if you have them.</p></div>
+    <div class="step"><div class="art" id="art3"></div><span class="n">Step 3</span><h3>Paste into Gemini</h3><p>Copy the prompt, attach your image in Gemini and send. Try another light mood or style and run it again in seconds.</p></div>
   </div>
+</div></section>
 
-  <details open id="dSurf"><summary>Finish schedule <small id="sSurf"></small></summary><div class="inner">
-    <div id="surfaces"></div>
-    <div class="lab">Metal finish</div>
-    <div class="chips" data-k="metal"></div>
-  </div></details>
+<section class="band" id="examples"><div class="wrap">
+  <h2>One room, four kinds of input</h2>
+  <p class="intro">Whatever you have at hand works as the starting point. Pick an input to see what goes in and what comes out.</p>
+  <div class="chips" id="exTabs" role="group" aria-label="Input type"></div>
+  <div class="pair"><figure id="exB"></figure><figure id="exA"></figure></div>
+  <div class="tb four" id="exTb"></div>
+  <p class="ph">Illustrations of the same room. Real before and after examples are on the way.</p>
+</div></section>
 
-  <details id="dLight"><summary>Lighting <small id="sLight"></small></summary><div class="inner">
-    <div class="lab">Light mood</div>
-    <div class="chips" data-k="mood"></div>
-    <div class="lab">Lamps switched on</div>
-    <div class="chips" data-k="lamps" data-multi="1"></div>
-    <div class="lab">Colour temperature of lamps</div>
-    <div class="chips" data-k="kelvin"></div>
-  </div></details>
-
-  <details id="dStyle"><summary>Furnishing and styling <small id="sStyle"></small></summary><div class="inner">
-    <div class="lab">How furnished</div>
-    <div class="chips" data-k="density"></div>
-    <div class="lab">Extras</div>
-    <div class="chips" data-k="extras" data-multi="1"></div>
-    <div class="lab">View outside the window</div>
-    <div class="chips" data-k="view"></div>
-    <div class="lab">Photo style</div>
-    <div class="chips" data-k="photo"></div>
-  </div></details>
-
-  <details id="dExp"><summary>Expert notes <small>free text</small></summary><div class="inner">
-    <div class="lab">Add to the prompt</div>
-    <textarea id="extra" placeholder="e.g. walnut sideboard under the window, round travertine coffee table"></textarea>
-    <div class="lab">Avoid</div>
-    <textarea id="avoid" placeholder="e.g. no rugs, no gold accents"></textarea>
-  </div></details>
-  <p class="note">NCS colour names are approximate. Prompts are written in English, which image models follow best.</p>
-</section>
-
-<aside class="side" id="side">
-  <div class="tb tb-side" aria-label="Current brief"><div><small>Input</small><b data-tb="in"></b></div><div><small>Room</small><b data-tb="room"></b></div><div><small>Style</small><b data-tb="style"></b></div><div><small>Light</small><b data-tb="mood"></b></div></div>
-  <div class="out">
-    <div class="ohead">
-      <div class="tabs" id="tabs"></div>
-      <div class="row"><button class="btn" id="copy">Copy prompt</button></div>
-    </div>
-    <pre id="prompt"></pre>
+<section class="band" id="control"><div class="wrap">
+  <div>
+    <h2>Specified like a drawing, not guessed like a mood board</h2>
+    <p class="intro">Every choice is written into the prompt in words the image model follows. Nothing is hidden behind a credit counter.</p>
+    <table class="sched stack">
+      <thead><tr><th>Control</th><th>Options</th><th>Written into the prompt as</th></tr></thead>
+      <tbody id="sched"></tbody>
+    </table>
   </div>
-  <div class="nudge" id="nudge" role="region" aria-label="Quick feedback">
-    <div class="nhead"><b>Pasted it into Gemini?</b><small>how did it go</small><button class="x" id="nX" aria-label="Dismiss">×</button></div>
-    <div class="seg" id="nSeg"><button data-r="0">Nailed it<span>use as is</span></button><button data-r="1">Close<span>needed tweaks</span></button><button data-r="2">Missed<span>wrong result</span></button></div>
-    <div class="nfoot">One tap is enough. <button id="nMore">Tell us more</button></div>
+</div></section>
+
+<section class="band"><div class="wrap split">
+  <div>
+    <h2>Why a prompt, and not another render subscription</h2>
+    <p class="intro">Gemini already renders interiors well. What it lacks is a brief written the way an architect would write one. ArchViz supplies that and nothing else.</p>
+    <div class="tip">Image quality depends on Gemini and varies between runs. Generate two or three and keep the best.</div>
   </div>
-  <div class="rate" id="rate"><p><b>Got a result in Gemini?</b> Tell us if it worked.</p><button class="btn" id="rateBtn" type="button">Rate this prompt</button></div>
-  <div class="row"><button class="btn ghost" id="reset">Reset to style</button></div>
-</aside>
-</div></main>
-<div class="scrim" id="scrim"></div>
-<section class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="fbT" aria-hidden="true">
-  <div class="shead">
-    <div class="top"><div><h2 id="fbT">Feedback</h2><p>Mark up the tool. Every note is read by a person.</p></div><button class="x" id="sX" aria-label="Close feedback">×</button></div>
-    <div class="stb"><div><small>Sheet</small><b>FB-01</b></div><div><small>Date</small><b id="fbDate"></b></div><div><small>Rev</small><b>A</b></div></div>
+  <table class="cmp stack">
+    <thead><tr><th></th><th>ArchViz with Gemini</th><th>Typical AI render app</th></tr></thead>
+    <tbody>
+      <tr><td>Cost</td><td data-l="ArchViz with Gemini">Free builder; Gemini's own limits apply</td><td data-l="Typical AI render app">Monthly plan or credits per render</td></tr>
+      <tr><td>Sign up</td><td data-l="ArchViz with Gemini">None for the builder</td><td data-l="Typical AI render app">Account and payment details</td></tr>
+      <tr><td>Your image</td><td data-l="ArchViz with Gemini">Goes only to Gemini, in your own account</td><td data-l="Typical AI render app">Uploaded to the app's servers</td></tr>
+      <tr><td>Material spec</td><td data-l="ArchViz with Gemini">Material, NCS colour and sheen per surface</td><td data-l="Typical AI render app">Style preset and free text</td></tr>
+      <tr><td>Camera changes</td><td data-l="ArchViz with Gemini">Not offered; your view is kept</td><td data-l="Typical AI render app">Some offer new angles</td></tr>
+    </tbody>
+  </table>
+</div></section>
+
+<section class="band"><div class="wrap">
+  <h2>What it does not do, on purpose</h2>
+  <p class="intro">An early version, kept narrow so it does a few things reliably.</p>
+  <div class="limits">
+    <div><h3>New camera angles</h3><p>Gemini will not reliably move the camera without bending the room. Set the view in your 3D software or take the photo from where you want it.</p></div>
+    <div><h3>Exteriors and masterplans</h3><p>Interiors only for now: living rooms, kitchens, bedrooms, bathrooms, offices and dining rooms.</p></div>
+    <div><h3>Rendering on this site</h3><p>ArchViz writes text. The image is made in Gemini, under your account and its limits.</p></div>
+    <div><h3>Exact colour matching</h3><p>NCS codes are turned into plain colour names the model understands. Expect close, not a paint-sample match.</p></div>
   </div>
-  <form id="fbForm" class="sbody" novalidate>
-    <div class="lab"><span><span class="num">01</span>How did the prompt do in Gemini?</span></div>
-    <div class="seg" id="fRes"><button type="button" data-r="0">Nailed it<span>use as is</span></button><button type="button" data-r="1">Close<span>needed tweaks</span></button><button type="button" data-r="2">Missed<span>wrong result</span></button></div>
-    <div class="why" id="why">
-      <div class="lab"><span><span class="num">02</span>What went wrong?</span><small>pick any</small></div>
-      <div class="chips" data-fk="issues" data-multi="1"></div>
-    </div>
-    <div class="lab"><span><span class="num" data-n="next">02</span>What should we build next?</span><small>up to 2</small></div>
-    <div class="chips" data-fk="next" data-multi="2"></div>
-    <div class="lab"><span><span class="num" data-n="who">03</span>You are</span></div>
-    <div class="chips" data-fk="who"></div>
-    <div class="lab"><span><span class="num" data-n="note">04</span>Anything else?</span><small>optional</small></div>
-    <textarea id="fNote" placeholder="e.g. Gemini kept turning the oak floor grey, or: I need exteriors for a client next week"></textarea>
-    <label class="chk"><input type="checkbox" id="fBrief" checked><span>Attach my current brief so you can reproduce it<br><small style="color:var(--mut)">settings only, never your image</small></span></label>
-    <div class="brief" id="fBriefTxt"></div>
-    <label class="chk"><input type="checkbox" id="fNotify"><span>Tell me when new features ship</span></label>
-    <div id="mailWrap" hidden style="margin-top:8px"><input type="email" id="fMail" placeholder="you@studio.com" autocomplete="email" aria-label="Email"></div>
-    <p class="ferr" id="fErr" role="alert" hidden></p>
-  </form>
-  <div class="done" id="done">
-    <div class="stamp"><b>RECEIVED</b><span id="stampTxt"></span></div>
-    <h3>Thank you, noted.</h3>
-    <p id="doneTxt">This goes straight into what we build next.</p>
-    <div class="row"><button class="btn ghost" id="dClose" type="button">Back to the brief</button></div>
+</div></section>
+
+<section class="band" id="faq"><div class="wrap split">
+  <div>
+    <h2>Questions</h2>
+    <p class="intro">Something missing? Use Give feedback in the builder and it goes on the list.</p>
   </div>
-  <div class="sfoot" id="sfoot"><small>No account needed. Anonymous unless you add an email.</small><button class="btn" id="fSend" type="button" disabled>Send feedback</button></div>
-</section>
-<div class="toast" id="toast" role="status"></div>
-<div class="bar"><button class="btn ghost" id="showP">Show prompt</button><button class="btn" id="copy2">Copy prompt</button></div>
+  <div id="faqList"></div>
+</div></section>
+
+<section class="band paper"><div class="wrap cta">
+  <div>
+    <h2>Try it on the view you have open right now</h2>
+    <p class="lede" style="margin:0">Take a screenshot, open the builder, paste. If the result helps, tell me what to add next with Give feedback.</p>
+  </div>
+  <div class="row"><a class="btn" href="builder.html">Open the builder</a></div>
+</div></section>
+
+<footer><div class="wrap">
+  <div class="tb four" aria-label="Title block">
+    <div><small>Project</small><b>ArchViz prompt builder</b></div>
+    <div><small>Made by</small><b>Karol Ciejka</b></div>
+    <div><small>Code</small><b><a href="https://github.com/karolciejka/ArchViz-AI">GitHub</a></b></div>
+    <div><small>Revision</small><b>A, December 2026</b></div>
+  </div>
+  <p class="ph">ArchViz is an independent tool and is not affiliated with Google. Gemini and Nano Banana are Google products.</p>
+</div></footer>
 
 <script>
 {
-const O={
- input:[['3d','3D screenshot'],['clay','Clay render'],['photo','Room photo'],['sketch','Hand sketch']],
- room:[['living room','Living room'],['kitchen','Kitchen'],['bedroom','Bedroom'],['bathroom','Bathroom'],['home office','Home office'],['dining room','Dining room']],
- mood:[['soft overcast morning light through the windows, gentle diffuse shadows','Overcast morning'],['bright midday daylight with crisp sun patches on the floor','Bright midday'],['warm low golden-hour sunlight raking across the room, long soft shadows','Golden hour'],['evening, dark outside, warm interior lamps switched on, cosy pools of light','Evening, lamps on'],['blue hour dusk outside, balanced with warm interior lighting','Blue hour']],
- metal:[['matte black','Matte black'],['brushed brass','Brushed brass'],['brushed stainless steel','Steel'],['chrome','Chrome'],['bronze','Bronze']],
- lamps:[['pendant lamps','Pendants'],['hidden LED strips','LED strips'],['recessed ceiling spots','Ceiling spots'],['a floor lamp','Floor lamp'],['table lamps','Table lamps']],
- kelvin:[['warm white 2700K','Warm 2700K'],['neutral white 3500K','Neutral 3500K'],['cool white 4000K','Cool 4000K']],
- density:[['empty','Empty'],['minimal','Minimal'],['staged','Fully staged']],
- extras:[['plants','Plants'],['textiles','Rugs and textiles'],['books','Books and objects'],['art','Wall art']],
- view:[['a calm green garden','Greenery'],['a city skyline','City'],['the sea','Sea'],['soft neutral blurred landscape','Neutral']],
- photo:[['high-end architectural magazine photograph, straight verticals, natural colours','Architectural magazine'],['warm lifestyle interior photograph, inviting and lived-in','Warm lifestyle'],['moody editorial photograph with deep shadows and rich contrast','Moody editorial']]
+const G={ceil:'0,0 800,0 560,110 240,110',lw:'0,0 240,110 240,310 0,420',rw:'800,0 560,110 560,310 800,420',fl:'0,420 240,310 560,310 800,420',door:'64,142 150,160 150,372 64,422',rug:'262,334 538,334 610,404 190,404',sun:'322,320 448,320 560,412 250,412',table:'340,352 460,352 476,368 324,368'};
+const PAL={
+ japandi:{bw:'#e6dfd3',lw:'#d6cdbf',rw:'#ece6dc',ceil:'#f1ede6',fl:'#c2a782',pl:'#a88d6b',so:'#ddd5c8',sd:'#c7bead',rug:'#a99882',tab:'#6b5a47',fr:'#2d2a26',pla:'#5f6e4f',pot:'#c9b9a2',sky:'#cfe3d8',lamp:'#f6ecd8',door:'#b9a184'},
+ loft:{bw:'#8f5a44',lw:'#7a4a37',rw:'#9b6650',ceil:'#8d8a85',fl:'#8e8a84',pl:null,so:'#8a5232',sd:'#6f3f25',rug:'#3a3632',tab:'#2b2724',fr:'#1d1d1d',pla:'#4e6b45',pot:'#3a3632',sky:'#b9c6cc',lamp:'#e0a85a',door:'#3a3632'},
+ scandi:{bw:'#f4f2ee',lw:'#e5e2dc',rw:'#f7f6f2',ceil:'#fafaf8',fl:'#d9bf98',pl:'#c4a780',so:'#c9ced2',sd:'#b3b9be',rug:'#ebe6dc',tab:'#c9a77c',fr:'#3b3f44',pla:'#6f8a5a',pot:'#ffffff',sky:'#d6e6ee',lamp:'#ffffff',door:'#e7e4de'},
+ midc:{bw:'#efe6d4',lw:'#e1d5bd',rw:'#f3ecdf',ceil:'#f6f1e6',fl:'#a8662f',pl:'#8f5526',so:'#4d6b4f',sd:'#3e5a40',rug:'#d9a62e',tab:'#7a4a24',fr:'#3a2c20',pla:'#557a4d',pot:'#d9a62e',sky:'#cfe0e6',lamp:'#d9a62e',door:'#a8662f'}
 };
-const LEVEL=[['materials','Materials and light','furniture stays'],['furniture','Restyle furniture','walls stay'],['full','Full redesign','keeps layout']];
-const MAT={
- walls:['paint','limewash','Venetian plaster','microcement','wood slat panels','wallpaper','brick'],
- ceiling:['smooth plaster','paint','exposed concrete','wooden beams','wood slats'],
- floor:['oak planks','herringbone oak parquet','polished concrete','terrazzo','large-format stone tiles','microcement'],
- fronts:['handleless matte lacquer','oak veneer','fluted wood','shaker painted'],
- counter:['white marble','dark granite','quartz composite','oak butcher block','stainless steel'],
- tiles:['large-format stone tiles','zellige tiles','small square mosaic','terrazzo','microcement']
-};
-const SHEEN=['matte','satin','gloss'];
-const STYLES=[
- {id:'Japandi',sw:['#e9e3d8','#b9a184','#6b5a47','#2d2a26'],walls:['limewash','S 1005-Y20R','matte'],ceiling:['smooth plaster','S 0502-Y','matte'],floor:['oak planks','S 2020-Y30R','matte'],fronts:['oak veneer','S 2020-Y30R','matte'],counter:['quartz composite','S 1002-Y','matte'],tiles:['large-format stone tiles','S 1505-Y20R','matte'],metal:'matte black',mood:2,kelvin:0,density:1,extras:['plants','textiles'],view:0,photo:0,furn:'low oak furniture, linen upholstery, paper lantern'},
- {id:'Scandinavian',sw:['#f4f2ee','#d8d2c6','#c9a77c','#3b3f44'],walls:['paint','S 0502-Y','matte'],ceiling:['paint','S 0500-N','matte'],floor:['oak planks','S 1515-Y20R','matte'],fronts:['handleless matte lacquer','S 0502-Y','matte'],counter:['oak butcher block','S 2020-Y30R','matte'],tiles:['small square mosaic','S 0500-N','gloss'],metal:'brushed stainless steel',mood:0,kelvin:0,density:1,extras:['plants','textiles'],view:0,photo:1,furn:'light birch and oak furniture, wool throws, simple shapes'},
- {id:'Modern minimal',sw:['#f6f6f4','#cfcfcb','#8b8b86','#1d1d1d'],walls:['paint','S 0500-N','matte'],ceiling:['smooth plaster','S 0500-N','matte'],floor:['microcement','S 2002-Y','satin'],fronts:['handleless matte lacquer','S 0500-N','matte'],counter:['white marble','S 0502-Y','satin'],tiles:['large-format stone tiles','S 1002-Y','matte'],metal:'matte black',mood:1,kelvin:1,density:1,extras:['art'],view:1,photo:0,furn:'clean-lined modular sofa, low profile furniture, no clutter'},
- {id:'Industrial loft',sw:['#9a9690','#6e4b3a','#3a3632','#c08a4a'],walls:['brick','S 5030-Y80R','matte'],ceiling:['exposed concrete','S 4502-Y','matte'],floor:['polished concrete','S 4502-Y','satin'],fronts:['shaker painted','S 7502-B','matte'],counter:['stainless steel','S 3000-N','satin'],tiles:['zellige tiles','S 7502-B','gloss'],metal:'matte black',mood:3,kelvin:0,density:2,extras:['books','plants'],view:1,photo:2,furn:'cognac leather sofa, steel and reclaimed wood pieces, Crittall-style steel windows'},
- {id:'Mid-century',sw:['#efe6d4','#a8662f','#4d6b4f','#d9a62e'],walls:['paint','S 1010-Y20R','matte'],ceiling:['paint','S 0502-Y','matte'],floor:['herringbone oak parquet','S 3030-Y40R','satin'],fronts:['oak veneer','S 3030-Y40R','satin'],counter:['quartz composite','S 1002-Y','satin'],tiles:['small square mosaic','S 3040-G10Y','gloss'],metal:'brushed brass',mood:2,kelvin:0,density:2,extras:['plants','art','textiles'],view:0,photo:1,furn:'teak sideboard, tapered legs, mustard and olive accents'},
- {id:'Parisian classic',sw:['#f5f1ea','#e3dccf','#b49a6b','#2b2b2b'],walls:['paint','S 0804-Y30R','satin'],ceiling:['smooth plaster','S 0502-Y','matte'],floor:['herringbone oak parquet','S 2030-Y30R','satin'],fronts:['shaker painted','S 0804-Y30R','satin'],counter:['white marble','S 0502-Y','satin'],tiles:['white marble','S 0502-Y','satin'],metal:'brushed brass',mood:0,kelvin:0,density:2,extras:['art','books'],view:1,photo:0,furn:'wall mouldings, marble fireplace, curved boucle sofa, vintage mirror'},
- {id:'Wabi-sabi',sw:['#d8cfc2','#a9967f','#7a6a58','#463c33'],walls:['Venetian plaster','S 2010-Y30R','matte'],ceiling:['wooden beams','S 5020-Y50R','matte'],floor:['microcement','S 2005-Y20R','matte'],fronts:['fluted wood','S 4020-Y50R','matte'],counter:['oak butcher block','S 4020-Y50R','matte'],tiles:['microcement','S 2005-Y20R','matte'],metal:'bronze',mood:2,kelvin:0,density:1,extras:['plants','textiles'],view:3,photo:2,furn:'handmade ceramics, low wooden bench, raw linen'}
-];
-const S={input:'3d',room:'living room',style:0,mood:2,level:0,surf:{},metal:'',lamps:[],kelvin:0,density:1,extras:[],view:0,photo:0,variants:null,tab:0};
+const CLAY={bw:'#dcdcd8',lw:'#cdcdc9',rw:'#e3e3df',ceil:'#e9e9e6',fl:'#c9c9c5',pl:null,so:'#e4e4e0',sd:'#d2d2ce',rug:'#d8d8d4',tab:'#cfcfcb',fr:'#bdbdb8',pla:'#d6d6d2',pot:'#d9d9d5',sky:'#f3f3f1',lamp:'#ededea',door:'#d3d3cf'};
+const PHOTO={bw:'#d9cfae',lw:'#c9bf9f',rw:'#e0d7b9',ceil:'#ece6d2',fl:'#8a7a66',pl:null,so:'#6f6a62',sd:'#5c5750',rug:'#7d4f45',tab:'#5a3d2b',fr:'#f2f0ea',pla:'#6b7a52',pot:'#b5653f',sky:'#e3e9ea',lamp:'#f1ecd9',door:'#a58a62'};
+const SKU={...PAL.japandi,fl:'#c9ad86',pl:'#9c8263',sky:'#a9cfe6',so:'#e8e2d6',sd:'#cfc7b8'};
+let uid=0;
+function scene(mode,pal){
+ const sk=mode==='sketch',C=mode==='clay'?CLAY:mode==='photo'?PHOTO:mode==='3d'?SKU:pal,real=mode==='after',id='g'+(uid++);
+ const st=sk?'stroke="#2a2a2a" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"':mode==='3d'?'stroke="#111" stroke-width="1.4" stroke-linejoin="round"':mode==='clay'?'stroke="#a3a39e" stroke-width=".8"':'';
+ const f=k=>sk?'none':C[k];
+ const P=(p,k,x='')=>`<polygon points="${p}" fill="${f(k)}" ${st} ${x}/>`;
+ const R=(x,y,w,h,k,e='')=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${f(k)}" ${st} ${e}/>`;
+ let s=`<defs><linearGradient id="${id}f" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${C.pl||C.fl}"/><stop offset="1" stop-color="${C.fl}"/></linearGradient><linearGradient id="${id}s" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${C.sky}"/><stop offset="1" stop-color="#ffffff"/></linearGradient><radialGradient id="${id}l"><stop offset="0" stop-color="#fff3d6" stop-opacity=".9"/><stop offset="1" stop-color="#fff3d6" stop-opacity="0"/></radialGradient><linearGradient id="${id}w" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#000" stop-opacity=".16"/><stop offset="1" stop-color="#000" stop-opacity="0"/></linearGradient></defs>`;
+ s+=`<rect width="800" height="420" fill="${sk?'#fbfaf6':C.bw}"/>`;
+ s+=P(G.ceil,'ceil')+P(G.lw,'lw')+P(G.rw,'rw')+R(240,110,320,200,'bw');
+ s+=real?`<polygon points="${G.fl}" fill="url(#${id}f)"/>`:P(G.fl,'fl');
+ if((C.pl&&!sk&&mode!=='clay')||sk){for(let x=256;x<560;x+=32){const b=400+(x-400)*2.0;s+=`<line x1="${x}" y1="310" x2="${b}" y2="420" stroke="${sk?'#2a2a2a':real?C.pl:'rgba(0,0,0,.35)'}" stroke-width="${sk?1:.9}" ${sk?'stroke-dasharray="1 0"':''}/>`}}
+ if(real)s+=`<polygon points="0,0 240,110 240,310 0,420" fill="url(#${id}w)"/>`;
+ s+=P(G.door,'door');
+ s+=`<rect x="300" y="138" width="136" height="130" fill="${sk?'none':real?`url(#${id}s)`:C.sky}" ${st}/>`;
+ if(real&&C.pla)s+=`<ellipse cx="330" cy="262" rx="60" ry="22" fill="${C.pla}" opacity=".55"/><ellipse cx="402" cy="258" rx="50" ry="18" fill="${C.pla}" opacity=".45"/>`;
+ s+=`<path d="M368 138V268M300 190H436" stroke="${sk?'#2a2a2a':C.fr}" stroke-width="${sk?1.7:4}" fill="none"/><rect x="300" y="138" width="136" height="130" fill="none" stroke="${sk?'#2a2a2a':C.fr}" stroke-width="${sk?1.7:5}"/>`;
+ if(real)s+=`<polygon points="${G.sun}" fill="#fff4d8" opacity=".38"/>`;
+ s+=P(G.rug,'rug');
+ if(real)s+=`<ellipse cx="392" cy="318" rx="128" ry="9" fill="#000" opacity=".16"/>`;
+ s+=R(298,236,188,52,'sd')+R(282,272,220,36,'so')+R(276,252,22,60,'sd')+R(486,252,22,60,'sd');
+ s+=R(310,246,78,30,'so')+R(396,246,78,30,'so');
+ if(real)s+=`<rect x="282" y="272" width="220" height="4" fill="#fff" opacity=".35"/>`;
+ s+=P(G.table,'tab')+`<path d="M334 368V386M466 368V386" stroke="${sk?'#2a2a2a':C.tab}" stroke-width="${sk?1.7:4}"/>`;
+ s+=R(516,262,28,44,'pot');
+ for(const [cx,cy,rx,ry,a] of [[530,236,10,26,-20],[514,246,8,22,-48],[546,244,8,22,40],[530,222,7,18,4]])s+=`<ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}" transform="rotate(${a} ${cx} ${cy})" fill="${f('pla')}" ${st}/>`;
+ s+=`<line x1="400" y1="30" x2="400" y2="120" stroke="${sk?'#2a2a2a':'#222'}" stroke-width="1.2"/>`;
+ if(real)s+=`<circle cx="400" cy="140" r="70" fill="url(#${id}l)"/>`;
+ s+=`<ellipse cx="400" cy="138" rx="22" ry="20" fill="${f('lamp')}" ${st||(real?'':'')}/>`;
+ if(mode==='3d')s+=`<g font-family="IBM Plex Mono,monospace" font-size="11" fill="#111"><text x="10" y="410">Top  Front  Iso</text></g><path d="M60 360l30 -12M60 360v-34M60 360l-30 -12" stroke-width="2" fill="none"/><path d="M60 360l30 -12" stroke="#d33"/><path d="M60 360v-34" stroke="#2a7"/><path d="M60 360l-30 -12" stroke="#36c"/>`;
+ return s;
+}
 const $=q=>document.querySelector(q);
-const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-
-function surfKeys(){return S.room==='kitchen'?['walls','ceiling','floor','fronts','counter']:S.room==='bathroom'?['walls','ceiling','floor','tiles']:['walls','ceiling','floor']}
-const SNAME={walls:'Walls',ceiling:'Ceiling',floor:'Floor',fronts:'Cabinet fronts',counter:'Countertop',tiles:'Wall tiles'};
-
-function ncs(code){
- const m=/S?\s*(\d{2})(\d{2})-?\s*([NYRBG])(?:(\d{2})([YRBG]))?/i.exec(code||'');
- if(!m)return null;
- const k=+m[1],c=+m[2],h1=m[3].toUpperCase(),p=m[4]?+m[4]:0,h2=m[5]?m[5].toUpperCase():null;
- const ang={Y:60,R:0,B:240,G:120};let hue=null;
- if(h1!=='N'&&c>0){let a=ang[h1],b=h2?ang[h2]:a;if(h1==='R'&&h2==='B')a=360;if(h1==='G'&&h2==='Y')a=120;if(h1==='Y'&&h2==='R'){a=60;b=0}hue=(a+(b-a)*p/100+360)%360}
- const L=Math.max(8,Math.min(97,97-k*0.92-c*0.25)),Sat=hue===null?0:Math.min(70,c*1.5+6);
- const lw=k<8?'very light':k<20?'light':k<40?'mid-tone':k<60?'dark':'very dark';
- let fam;
- if(hue===null||c<3)fam=k<8?'off-white':k<60?'grey':'charcoal';
- else if(c<=12)fam=(hue<70||hue>330)?(k<8?'warm white':'greige'):hue<170?'sage grey':'cool grey';
- else fam=hue<20||hue>330?'terracotta red':hue<45?(k>30?'brown':'warm beige'):hue<75?'ochre yellow':hue<170?'green':hue<260?'blue':'purple';
- const tone=c>35?'saturated ':c>12?'muted ':'';
- return{hex:`hsl(${hue??40} ${Sat}% ${L}%)`,name:`${lw} ${tone}${fam}`.replace('very light off-white','off-white').replace('light warm white','warm white')}
+const hero=$('#hero');
+hero.querySelector('.before').innerHTML=scene('3d');
+hero.querySelector('.after').innerHTML=scene('after',PAL.japandi);
+const rng=hero.querySelector('input');
+const setX=v=>hero.style.setProperty('--x',v+'%');
+rng.oninput=()=>setX(rng.value);
+if(!matchMedia('(prefers-reduced-motion: reduce)').matches){
+ let t0=null;const step=t=>{t0??=t;const k=Math.min(1,(t-t0)/1600),v=50+28*Math.sin(k*Math.PI)*(1-k*0.0);setX(v.toFixed(1));if(k<1)requestAnimationFrame(step);else setX(50)};
+ setTimeout(()=>requestAnimationFrame(step),500);
 }
-
-function applyStyle(i){
- const st=STYLES[i];S.style=i;S.mood=st.mood;S.kelvin=st.kelvin;S.density=st.density;S.extras=[...st.extras];S.view=st.view;S.photo=st.photo;S.metal=st.metal;
- S.surf={};for(const k of Object.keys(SNAME))S.surf[k]=[...st[k]];S.variants=null;
+const EX=[
+ {k:'3d',label:'3D screenshot',style:'japandi',tb:['3D screenshot','Japandi','Golden hour','Materials and light']},
+ {k:'clay',label:'Clay render',style:'loft',tb:['Clay render','Industrial loft','Evening, lamps on','Materials and light']},
+ {k:'photo',label:'Room photo',style:'scandi',tb:['Room photo','Scandinavian','Overcast morning','Restyle furniture']},
+ {k:'sketch',label:'Hand sketch',style:'midc',tb:['Hand sketch','Mid-century','Bright midday','Full redesign']}
+];
+const box=(svg,tag,cls)=>`<svg viewBox="0 0 800 420" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${svg}</svg><span class="tag ${cls}">${tag}</span>`;
+let cur=0;
+function ex(){
+ const e=EX[cur];
+ $('#exTabs').innerHTML=EX.map((x,i)=>`<button class="chip" type="button" data-i="${i}" aria-pressed="${i===cur}">${x.label}</button>`).join('');
+ $('#exB').innerHTML=box(scene(e.k),'Before: '+e.label.toLowerCase(),'l');
+ $('#exA').innerHTML=box(scene('after',PAL[e.style]),'After','l');
+ $('#exTb').innerHTML=['Input','Style','Light','AI may change'].map((h,i)=>`<div><small>${h}</small><b>${e.tb[i]}</b></div>`).join('');
 }
-
-function chips(){
- document.querySelectorAll('.chips[data-k]').forEach(el=>{
-  const k=el.dataset.k,multi=el.dataset.multi;
-  el.innerHTML=O[k].map(([v,l],i)=>{const on=multi?S[k].includes(v):(['mood','kelvin','density','view','photo'].includes(k)?S[k]===i:S[k]===v);return`<button class="chip" data-i="${i}" aria-pressed="${on}">${esc(l)}</button>`}).join('');
-  el.onclick=e=>{const b=e.target.closest('.chip');if(!b)return;const i=+b.dataset.i,v=O[k][i][0];
-   if(multi){S[k]=S[k].includes(v)?S[k].filter(x=>x!==v):[...S[k],v]}
-   else if(['mood','kelvin','density','view','photo'].includes(k))S[k]=i;else S[k]=v;
-   S.variants=null;render()};
- });
- $('#styles').innerHTML=STYLES.map((s,i)=>`<button class="tile" data-i="${i}" aria-pressed="${S.style===i}"><div class="sw">${s.sw.map(c=>`<i style="background:${c}"></i>`).join('')}</div>${esc(s.id)}</button>`).join('');
- $('#level').innerHTML=LEVEL.map(([v,l,d],i)=>`<button data-i="${i}" aria-pressed="${S.level===i}">${l}<span>${d}</span></button>`).join('');
-}
-$('#styles').onclick=e=>{const b=e.target.closest('.tile');if(b){applyStyle(+b.dataset.i);render()}};
-$('#level').onclick=e=>{const b=e.target.closest('button');if(b){S.level=+b.dataset.i;S.variants=null;render()}};
-
-function surfaces(){
- $('#surfaces').innerHTML=surfKeys().map(k=>{const [m,c,sh]=S.surf[k],n=ncs(c);const list=MAT[k==='walls'?'walls':k];
-  return`<div class="surf" data-k="${k}"><div class="nm">${SNAME[k]}</div>
-  <select data-f="0" aria-label="${SNAME[k]} material">${list.map(x=>`<option${x===m?' selected':''}>${esc(x)}</option>`).join('')}</select>
-  <input type="text" data-f="1" value="${esc(c)}" aria-label="${SNAME[k]} NCS colour" placeholder="NCS e.g. S 1005-Y20R">
-  <select data-f="2" aria-label="${SNAME[k]} sheen">${SHEEN.map(x=>`<option${x===sh?' selected':''}>${x}</option>`).join('')}</select>
-  <div class="swatch" style="background:${n?n.hex:'transparent'}"></div>
-  <div class="ncsname">${n?'Written into the prompt as “'+esc(n.name)+'”':'Not an NCS code, so it goes in as typed'}</div></div>`}).join('');
-}
-$('#surfaces').oninput=e=>{const r=e.target.closest('.surf');if(!r)return;S.surf[r.dataset.k][+e.target.dataset.f]=e.target.value;S.variants=null;
- if(e.target.dataset.f==='1'){const n=ncs(e.target.value);r.querySelector('.swatch').style.background=n?n.hex:'transparent';r.querySelector('.ncsname').textContent=n?'Written into the prompt as “'+n.name+'”':'Not an NCS code, so it goes in as typed';out()}else{out()}};
-
-function colourText(c){const n=ncs(c);return n?`${n.name} (NCS ${c.replace(/^S\s*/i,'S ')})`:c}
-function surfLine(k){const [m,c,sh]=S.surf[k];return`${SNAME[k].toLowerCase()}: ${sh} ${m} in ${colourText(c)}`}
-
-function build(moodIdx){
- const st=STYLES[S.style],lv=LEVEL[S.level][0];
- const inp={'3d':'The attached image is a screenshot of a 3D model (SketchUp/Blender viewport) with simplified textures. Turn it into a photorealistic interior photograph.',clay:'The attached image is an untextured clay render. Apply realistic materials and lighting to turn it into a photorealistic interior photograph.',photo:'The attached image is a photo of an existing room. Redesign it realistically as described below.',sketch:'The attached image is a hand sketch. Read its lines as the room layout and render it as a photorealistic interior photograph.'}[S.input];
- const keep={materials:'Keep the room geometry, walls, windows, doors, camera angle and every piece of furniture exactly where they are. Change only surface materials, colours and lighting.',furniture:'Keep the architecture, window and door positions and the camera angle exactly as they are. You may replace furniture and decor to match the style.',full:'Keep the room proportions, the camera angle and the positions of windows and doors. Freely redesign furniture, finishes and decor.'}[lv];
- const k2=keep;
- const L=[inp,k2,'',`SCENE: ${st.id} ${S.room}.`,'SURFACES:'];
- surfKeys().forEach(k=>L.push('- '+surfLine(k)));
- L.push(`- metal details: ${S.metal}`);
- const dens=['an empty room with no furniture','a minimal, uncluttered room','a fully furnished and styled room'][S.density];
- if(lv!=='materials')L.push('',`FURNISHING: ${dens}; ${st.furn}.`);
- const ex=S.extras.map(x=>({plants:'a few real indoor plants',textiles:'natural textiles and a rug',books:'books and ceramic objects',art:'framed abstract art'}[x]));
- if(ex.length)L.push(`${lv==='materials'?'\n':''}STYLING: add ${ex.join(', ')}.`.replace(/^\n/,'\n'));
- L.push('',`LIGHTING: ${O.mood[moodIdx][0]}.`);
- if(S.lamps.length)L.push(`Lamps on: ${S.lamps.join(', ')}, ${O.kelvin[S.kelvin][0]}.`);
- L.push(`View through the windows: ${O.view[S.view][0]}.`);
- L.push('',`PHOTOGRAPHY: ${O.photo[S.photo][0]}. Realistic textures, accurate scale, natural reflections.`);
- const ext=$('#extra').value.trim(),av=$('#avoid').value.trim();
- if(ext)L.push('',`ALSO: ${ext}`);
- L.push('',`AVOID: changing the camera or perspective, distorted geometry, text, watermarks, people${av?', '+av:''}.`);
- return L.join('\n').replace(/\n{3,}/g,'\n\n');
-}
-
-function buildJSON(moodIdx){
- const st=STYLES[S.style],lv=LEVEL[S.level][0],t=build(moodIdx).split('\n');
- const surf={};surfKeys().forEach(k=>{const [m,c,sh]=S.surf[k];surf[k]={material:m,finish:sh,colour:colourText(c)}});surf.metal_details=S.metal;
- const ex=$('#extra').value.trim(),av=$('#avoid').value.trim();
- const j={task:t[0],preserve:t[1],scene:{room:S.room,style:st.id},surfaces:surf};
- if(lv!=='materials')j.furnishing={density:O.density[S.density][1].toLowerCase(),pieces:st.furn};
- if(S.extras.length)j.styling=S.extras;
- j.lighting={mood:O.mood[moodIdx][0],lamps_on:S.lamps,lamp_colour:S.lamps.length?O.kelvin[S.kelvin][0]:undefined,window_view:O.view[S.view][0]};
- j.camera='same as attached image';
- j.photography=O.photo[S.photo][0];
- if(ex)j.additional=ex;
- j.avoid=['changing the camera or perspective','distorted geometry','text','watermarks','people',...(av?[av]:[])];
- return JSON.stringify(j,null,2);
-}
-function out(){
- const tabs=$('#tabs'),fmt=S.fmt==='json'?buildJSON:build;
- const sw=`<div class="tabs" style="margin-left:auto">${['text','json'].map(f=>`<button class="chip fmt" data-f="${f}" aria-pressed="${(S.fmt||'text')===f}">${f==='text'?'Text':'JSON'}</button>`).join('')}</div>`;
- if(S.variants){tabs.innerHTML=S.variants.map((m,i)=>`<button class="chip" data-i="${i}" aria-pressed="${S.tab===i}">${esc(O.mood[m][1])}</button>`).join('')+sw;$('#prompt').textContent=fmt(S.variants[S.tab])}
- else{tabs.innerHTML='<strong>Prompt</strong>'+sw;$('#prompt').textContent=fmt(S.mood)}
- const lv=LEVEL[S.level][1];const lb=(k,v)=>(O[k].find(x=>x[0]===v)||O[k][v]||[])[1];const tbv={in:lb('input',S.input),room:lb('room',S.room),style:STYLES[S.style].id,mood:O.mood[S.mood][1]};document.querySelectorAll('[data-tb]').forEach(el=>el.textContent=tbv[el.dataset.tb]);$('#sSurf').textContent=`${surfKeys().length} surfaces, ${S.metal}`;$('#sLight').textContent=O.mood[S.mood][1]+(S.lamps.length?`, ${S.lamps.length} lamp type${S.lamps.length>1?'s':''}`:'');$('#sStyle').textContent=O.density[S.density][1];
-}
-$('#tabs').onclick=e=>{const b=e.target.closest('.chip');if(!b)return;if(b.dataset.f)S.fmt=b.dataset.f;else S.tab=+b.dataset.i;out()};
-document.querySelectorAll('#form details').forEach(d=>d.addEventListener('toggle',()=>{if(d.open)document.querySelectorAll('#form details').forEach(o=>{if(o!==d)o.open=false})}));
-$('#reset').onclick=()=>{applyStyle(S.style);render()};
-$('#extra').oninput=out;$('#avoid').oninput=out;
-async function copy(btn){const t=$('#prompt').textContent;try{await navigator.clipboard.writeText(t);btn.textContent='Copied'}catch(e){const r=document.createRange();r.selectNodeContents($('#prompt'));const s=getSelection();s.removeAllRanges();s.addRange(r);btn.textContent='Selected, press copy'}setTimeout(()=>btn.textContent='Copy prompt',1600)}
-$('#copy').onclick=e=>copy(e.target);$('#copy2').onclick=e=>{$('#side').classList.add('showout');copy(e.target)};
-$('#showP').onclick=e=>{const s=$('#side').classList.toggle('showout');e.target.textContent=s?'Hide prompt':'Show prompt';if(s)$('#side').scrollIntoView({behavior:'smooth'})};
-
-function render(){chips();surfaces();out();
- $('#exportTip').textContent={'3d':'Tip: in SketchUp use File › Export › 2D Graphic, in Blender the viewport render (View › Viewport Render Image). Set the camera angle you want before exporting, and hide guides and axes.',clay:'Tip: a soft grey clay render with real shadows gives Gemini the clearest geometry. Set the final camera angle before rendering.',photo:'Tip: take the photo from the exact angle you want in the final image, at chest height, wide but not fisheye. Gemini keeps your viewpoint.',sketch:'Tip: a clean line drawing with the windows marked works best. Photograph it flat, in daylight.'}[S.input];
-}
-applyStyle(0);render();
-const root=document.documentElement,mq=matchMedia('(prefers-color-scheme: dark)');
-const isDark=()=>root.dataset.theme?root.dataset.theme==='dark':mq.matches;
-const setLbl=()=>{const l=isDark()?'Switch to light mode':'Switch to dark mode';$('#theme').setAttribute('aria-label',l);$('#theme').title=l};
-try{const t=localStorage.getItem('archviz-theme');if(t)root.dataset.theme=t}catch(e){}
-setLbl();mq.addEventListener?.('change',setLbl);
-$('#theme').onclick=()=>{const t=isDark()?'light':'dark';root.dataset.theme=t;try{localStorage.setItem('archviz-theme',t)}catch(e){}setLbl()};
-/* ---- FEEDBACK ----
-   Answers go to a Google Form (responses land in its Google Sheet). To connect one, paste the form's
-   pre-filled link below. Create it with short-answer questions and pre-fill each one with its key as the
-   answer: result, issues, next, who, note, brief, email, lang. Until a link is set, the feedback UI stays hidden. */
-const FEEDBACK_FORM='https://docs.google.com/forms/d/e/1FAIpQLSe8JkrDk2BRn5h3Q2DvsCwUu74AHAa36fmvfN1ccdxA1JKCQg/viewform?usp=pp_url&entry.1898063080=result&entry.1989601877=issues&entry.1720091202=next&entry.112389855=who&entry.1694715579=note&entry.1433447631=brief&entry.708231115=email&entry.1224802626=lang';
-const FB=(()=>{try{const u=new URL(FEEDBACK_FORM),m={};u.searchParams.forEach((v,k)=>{if(k.startsWith('entry.'))m[v.trim().toLowerCase()]=k});
- return{action:u.origin+u.pathname.replace(/\/viewform$/,'/formResponse'),map:m}}catch(e){return null}})();
-if(!FB)root.classList.add('nofb');
-const F={res:null,issues:[],next:[],who:null},FO={
- res:['Nailed it','Close','Missed'],
- issues:[['camera','Camera or angle moved'],['layout','Walls or windows changed'],['colour','Wrong colours'],['material','Wrong materials'],['furniture','Furniture changed'],['fake','Looks like CGI'],['ignored','Ignored my notes'],['other','Something else']],
- next:[['exterior','Exteriors and facades'],['generate','Generate here, no Gemini'],['colour','Colour picker'],['save','Save and share briefs'],['styles','More styles'],['commercial','Offices and retail']],
- who:[['architect','Architect'],['interior','Interior designer'],['student','Student'],['viz','3D visualiser'],['home','Homeowner'],['other','Other']]};
-const LG=(navigator.languages&&navigator.languages[0]||navigator.language||'en').split('-')[0].toLowerCase();
-if(LG!=='en'){let nm=LG;try{nm=new Intl.DisplayNames([LG],{type:'language'}).of(LG)||LG}catch(e){}
- FO.next.push(['lang-'+LG,`Language: ${nm.charAt(0).toUpperCase()+nm.slice(1)}`])}
-const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
-F.who=store.get('archviz-fb-who');
-const recent=()=>Date.now()-(+store.get('archviz-fb-sent')||0)<3*864e5;
-let shown=recent(),sent=false;
-const sheet=$('#sheet'),scrim=$('#scrim'),nudge=$('#nudge'),today=()=>new Date().toLocaleDateString('en-GB').replace(/\//g,'.');
-function fchips(){document.querySelectorAll('.chips[data-fk]').forEach(el=>{const k=el.dataset.fk,m=+el.dataset.multi||0;
- el.innerHTML=FO[k].map(([v,l])=>{const on=m?F[k].includes(v):F[k]===v;return`<button type="button" class="chip" data-v="${v}" aria-pressed="${on}">${esc(l)}</button>`}).join('');
- el.onclick=e=>{const b=e.target.closest('.chip');if(!b)return;const v=b.dataset.v;
-  if(m){if(F[k].includes(v))F[k]=F[k].filter(x=>x!==v);else{F[k]=[...F[k],v];if(m>1&&F[k].length>m)F[k].shift()}}else F[k]=F[k]===v?null:v;fsync()}})}
-function setRes(r){F.res=r;document.querySelectorAll('#fRes button,#nSeg button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.r===r));fsync()}
-function briefText(){const st=STYLES[S.style];return`${O.input.find(x=>x[0]===S.input)[1]} · ${S.room} · ${st.id}\n${O.mood[S.mood][1]} · ${LEVEL[S.level][1]}\n${surfKeys().map(k=>`${k} ${S.surf[k][2]} ${S.surf[k][0]} ${S.surf[k][1]}`).join('\n')}\nmetal ${S.metal}`}
-function fsync(){fchips();const w=F.res>0;$('#why').classList.toggle('on',w);
- const n=w?['03','04','05']:['02','03','04'];['next','who','note'].forEach((k,i)=>$(`[data-n="${k}"]`).textContent=n[i]);
- $('#fBriefTxt').innerHTML=esc(briefText()).replace(/\n/g,'<br>');
- $('#fBriefTxt').classList.toggle('off',!$('#fBrief').checked);
- $('#mailWrap').hidden=!$('#fNotify').checked;
- $('#fSend').disabled=!(F.res!==null||F.next.length||F.who||$('#fNote').value.trim());}
-function openSheet(){$('#fbDate').textContent=today();
- $('#fbForm').hidden=sent;$('#sfoot').hidden=sent;$('#done').classList.toggle('on',sent);$('#fErr').hidden=true;
- fsync();scrim.classList.add('on');sheet.classList.add('on');sheet.setAttribute('aria-hidden','false');setTimeout(()=>(sent?$('#dClose'):$('#fRes button')).focus(),260)}
-function closeSheet(){scrim.classList.remove('on');sheet.classList.remove('on');sheet.setAttribute('aria-hidden','true');$('#fbOpen').focus({preventScroll:true})}
-function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('on');setTimeout(()=>e.classList.remove('on'),2400)}
-function send(full){
- const lab=(k,v)=>(FO[k].find(x=>x[0]===v)||[v,v])[1];
- const mail=full&&$('#fNotify').checked?$('#fMail').value.trim():'';
- const d={result:F.res===null?'':FO.res[F.res],issues:F.res>0?F.issues.map(v=>lab('issues',v)).join(', '):'',next:F.next.map(v=>lab('next',v)).join(', '),
-  who:F.who?lab('who',F.who):'',note:full?$('#fNote').value.trim():'',brief:!full||$('#fBrief').checked?briefText():'',email:mail,lang:(navigator.language||'')};
- const body=new URLSearchParams();for(const[k,v]of Object.entries(d))if(v&&FB.map[k])body.append(FB.map[k],v);
- return fetch(FB.action,{method:'POST',mode:'no-cors',body})}
-function markSent(){sent=true;store.set('archviz-fb-sent',Date.now());if(F.who)store.set('archviz-fb-who',F.who);nudge.classList.remove('on');
- $('#rate').innerHTML='<p><b>Thanks, feedback received.</b> Tried another brief? Rate that one too.</p><button class="btn ghost" type="button" id="rateBtn">Rate again</button>';
- $('#rateBtn').onclick=()=>{sent=false;Object.assign(F,{res:null,issues:[],next:[]});$('#fNote').value='';setRes(null);openSheet()}}
-$('#fbOpen').onclick=openSheet;$('#rateBtn').onclick=openSheet;$('#sX').onclick=closeSheet;scrim.onclick=closeSheet;$('#dClose').onclick=closeSheet;
-addEventListener('keydown',e=>{if(e.key==='Escape'&&sheet.classList.contains('on'))closeSheet()});
-$('#fRes').onclick=e=>{const b=e.target.closest('button');if(b)setRes(+b.dataset.r)};
-$('#nSeg').onclick=e=>{const b=e.target.closest('button');if(!b)return;setRes(+b.dataset.r);nudge.classList.remove('on');
- if(+b.dataset.r===0)send(false).then(()=>{markSent();toast('Logged: nailed it. Thank you.')},()=>toast('Could not send. Check your connection.'));else openSheet()};
-$('#nX').onclick=()=>nudge.classList.remove('on');$('#nMore').onclick=()=>{nudge.classList.remove('on');openSheet()};
-['fBrief','fNotify'].forEach(i=>$('#'+i).onchange=fsync);$('#fNote').oninput=fsync;
-$('#fSend').onclick=()=>{const b=$('#fSend'),mail=$('#fNotify').checked?$('#fMail').value.trim():'';
- if(mail&&!$('#fMail').checkValidity()){$('#fErr').textContent='That email address looks incomplete.';$('#fErr').hidden=false;$('#fMail').focus();return}
- b.textContent='Sending…';b.disabled=true;$('#fErr').hidden=true;
- send(true).then(()=>{markSent();$('#stampTxt').textContent=`FB-01 · REV A · ${today()}`;
-  $('#doneTxt').textContent=mail?`We will write to ${mail} when something new ships. Nothing else.`:'This goes straight into what we build next.';
-  $('#fbForm').hidden=true;$('#sfoot').hidden=true;$('#done').classList.add('on');$('#dClose').focus()},
-  ()=>{$('#fErr').textContent='Could not send. Check your connection and try again.';$('#fErr').hidden=false;b.disabled=false})
- .finally(()=>b.textContent='Send feedback')};
-const afterCopy=()=>{if(!FB)return;if(!shown&&!sent){shown=true;setTimeout(()=>nudge.classList.add('on'),900)}if(!sent){const f=$('#fbOpen');f.classList.remove('ping');void f.offsetWidth;f.classList.add('ping')}};
-$('#copy').addEventListener('click',afterCopy);$('#copy2').addEventListener('click',afterCopy);
-fsync();
+$('#exTabs').onclick=e=>{const b=e.target.closest('.chip');if(b){cur=+b.dataset.i;ex()}};
+$('#exTabs').onkeydown=e=>{if(e.key==='ArrowRight'||e.key==='ArrowLeft'){cur=(cur+(e.key==='ArrowRight'?1:3))%4;ex();$('#exTabs').children[cur].focus()}};
+ex();
+const SCH=[
+ ['Input','3D screenshot, clay render, room photo, hand sketch','The attached image is a screenshot of a 3D model…'],
+ ['Room','Living room, kitchen, bedroom, bathroom, home office, dining room','SCENE: Japandi living room.'],
+ ['Style','Japandi, Scandinavian, Modern minimal, Industrial loft, Mid-century, Parisian classic, Wabi-sabi','Fills in materials, colours, light and furniture'],
+ ['How much may change','Materials and light, restyle furniture, full redesign','Keep every piece of furniture exactly where…'],
+ ['Finish schedule','Material, NCS colour and sheen for walls, ceiling, floor; fronts and countertop in kitchens; tiles in bathrooms','walls: matte limewash in light greige (NCS S 1005-Y20R)'],
+ ['Lighting','Five light moods, lamps switched on, colour temperature','LIGHTING: warm low golden-hour sunlight…'],
+ ['Furnishing','Empty to fully staged, plants, textiles, books, art, view outside','STYLING: add a few real indoor plants…'],
+ ['Photo style','Architectural magazine, warm lifestyle, moody editorial','PHOTOGRAPHY: high-end architectural magazine…'],
+ ['Output','Plain text or JSON, one-click copy','AVOID: changing the camera or perspective…']
+];
+$('#sched').innerHTML=SCH.map(r=>`<tr><td>${r[0]}</td><td data-l="Options">${r[1]}</td><td data-l="In the prompt">${r[2]}</td></tr>`).join('');
+const FAQ=[
+ ['Is it really free?','Yes. The builder is a single web page with no account, no API key and no backend. Gemini has its own free and paid tiers, and Google sets how many images you can make per day.'],
+ ['Which Gemini do I need?','Any Gemini that can edit an attached image with Nano Banana, in the app or on the web. Attach the image first, then paste the prompt into the same message.'],
+ ['Do you see my images?','No. Your image never touches ArchViz. You attach it in Gemini, in your own Google account.'],
+ ['Which software does it work with?','Anything that gives you an image: SketchUp, Blender, Revit, Archicad, Rhino, 3ds Max, a phone camera or a scanned sketch.'],
+ ['Why can I not change the camera?','Gemini bends walls and windows when asked for a new angle. The prompt tells it to keep your view, so you choose the angle before you export.'],
+ ['What are NCS codes for?','Type a code such as S 1005-Y20R and ArchViz writes it as a plain colour name the model understands, with the code alongside. The swatch shows roughly what to expect.'],
+ ['Why is the prompt in English?','Image models follow English most closely. The builder writes the prompt in English whatever language you work in.']
+];
+$('#faqList').innerHTML=FAQ.map(([q,a],i)=>`<details${i===0?' open':''}><summary>${q}</summary><p>${a}</p></details>`).join('');
+const ink='currentColor';
+$('#art1').innerHTML=`<svg viewBox="0 0 240 150" aria-hidden="true"><g fill="none" stroke="${ink}"><path d="M70 40V24H86M154 24H170V40M170 110V126H154M86 126H70V110" stroke-width="3"/><path d="M90 104L104 60H136L150 104Z" stroke-width="1.2"/><path d="M104 60V40H136V60" stroke-width="1.2"/></g><rect x="114" y="68" width="12" height="12" fill="var(--acc)"/></svg>`;
+$('#art2').innerHTML=`<svg viewBox="0 0 240 150" aria-hidden="true" font-family="IBM Plex Mono,monospace" font-size="10" fill="${ink}"><g stroke="var(--line)"><line x1="20" y1="52" x2="222" y2="52"/><line x1="20" y1="82" x2="222" y2="82"/><line x1="20" y1="112" x2="222" y2="112"/></g><text x="20" y="44">Walls</text><text x="74" y="44">concrete</text><text x="134" y="44">grey</text><rect x="206" y="32" width="16" height="16" fill="#a9a8a3" stroke="${ink}"/><text x="20" y="74">Ceiling</text><text x="74" y="74">paint</text><text x="134" y="74">white</text><rect x="206" y="62" width="16" height="16" fill="#f6f5f1" stroke="${ink}"/><text x="20" y="104">Floor</text><text x="74" y="104">oak</text><text x="134" y="104">light brown</text><rect x="206" y="92" width="16" height="16" fill="#c2a782" stroke="${ink}"/></svg>`;
+$('#art3').innerHTML=`<svg viewBox="0 0 240 150" aria-hidden="true"><g fill="none" stroke="${ink}" stroke-width="1.2"><rect x="40" y="26" width="160" height="98"/><rect x="52" y="40" width="54" height="38"/><path d="M52 70l16-14 12 10 10-8 16 12"/><line x1="116" y1="44" x2="186" y2="44"/><line x1="116" y1="54" x2="180" y2="54"/><line x1="116" y1="64" x2="186" y2="64"/><line x1="116" y1="74" x2="164" y2="74"/><line x1="52" y1="98" x2="168" y2="98"/></g><rect x="174" y="90" width="18" height="18" fill="var(--acc)"/><path d="M179 99h8m-3-3l3 3-3 3" stroke="#fff" fill="none" stroke-width="1.4"/></svg>`;
+const root=document.documentElement;
+$('#theme').onclick=()=>{const dark=root.dataset.theme?root.dataset.theme==='dark':matchMedia('(prefers-color-scheme: dark)').matches;root.dataset.theme=dark?'light':'dark'};
 }
 </script>
-
 </body>
 </html>
