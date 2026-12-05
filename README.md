@@ -25,3 +25,9 @@ Until a link is set, the feedback UI stays hidden. The live form is already conn
 Open `index.html` (the landing page) or `builder.html` (the prompt builder) in a browser, or publish with GitHub Pages (Settings > Pages > Deploy from branch `main`, folder `/`).
 
 `architektura.html` is the previous version (v5), kept for reference.
+
+## Roadmap
+- [x] MVP prompt builder, live on GitHub Pages.
+- [ ] **"Copy and open Gemini" button:** copies the prompt and opens gemini.google.com in a new tab; the user attaches their image there and pastes.
+- [ ] **In-app generation via the Gemini API** (longer term): upload the image and generate directly from the builder, no copy-paste. Needs an API key and has a per-image cost.
+- Parked: camera/viewpoint changes. Nano Banana keeps the original viewpoint, so the camera is set in the 3D software or photo instead.
