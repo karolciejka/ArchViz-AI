@@ -12,10 +12,10 @@
 /* VOICE work tool for architects: precise, quiet, drafted, honest about limits
    IDEA the same drawing sheet as the builder: grid-paper header, hairline frame, title blocks, spec schedules, one redline
    PICTURE a before/after slider across the full width: SketchUp-style view on the left, the Gemini result on the right, same geometry
-   COLOUR pure white paper, near-black ink, hairline greys, redline #e0401c; dark mode is the same sheet at night
+   COLOUR pure white paper, near-black ink, hairline greys, redline #c93512 (#ff6a43 at night, with dark text on it); dark mode is the same sheet at night
    TYPE Archivo semi-condensed for headings and UI + IBM Plex Mono for codes and the prompt
    LAYOUT laptop: nav, headline with title block beside it, picture full width beneath; phone: headline, picture, title block, then stacked sections */
-:root{color-scheme:light dark;--bg:light-dark(#ffffff,#101010);--ink:light-dark(#111111,#ececec);--mut:light-dark(#6a6a6a,#9a9a9a);--line:light-dark(#d6d6d6,#2c2c2c);--hair:light-dark(#ececec,#1c1c1c);--panel:light-dark(#fafafa,#151515);--acc:light-dark(#e0401c,#ff6a43);--sel:light-dark(#111111,#ececec);--selInk:light-dark(#ffffff,#101010)}
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#101010);--ink:light-dark(#111111,#ececec);--mut:light-dark(#6a6a6a,#9a9a9a);--line:light-dark(#d6d6d6,#2c2c2c);--hair:light-dark(#ececec,#1c1c1c);--panel:light-dark(#fafafa,#151515);--acc:light-dark(#c93512,#ff6a43);--accInk:light-dark(#ffffff,#111111);--sel:light-dark(#111111,#ececec);--selInk:light-dark(#ffffff,#101010)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html{scroll-padding-top:72px;scroll-behavior:smooth}
@@ -37,7 +37,7 @@ nav .wrap{display:flex;align-items:center;gap:20px}
 .theme{display:flex;align-items:center;justify-content:center;width:40px;height:40px;flex:none;padding:0;color:var(--ink);background:var(--bg);border:1px solid var(--ink);border-radius:2px;cursor:pointer}
 .theme:hover{background:var(--sel);color:var(--selInk)}
 .theme svg{width:18px;height:18px}
-.btn{display:inline-flex;align-items:center;justify-content:center;font:600 16px Archivo,sans-serif;min-height:46px;padding:10px 20px;border-radius:2px;border:1px solid var(--acc);background:var(--acc);color:#fff;text-decoration:none;cursor:pointer;white-space:nowrap}
+.btn{display:inline-flex;align-items:center;justify-content:center;font:600 16px Archivo,sans-serif;min-height:46px;padding:10px 20px;border-radius:2px;border:1px solid var(--acc);background:var(--acc);color:var(--accInk);text-decoration:none;cursor:pointer;white-space:nowrap}
 .btn:hover{filter:brightness(.92)}
 .btn.ghost{background:transparent;color:var(--ink);border-color:var(--ink)}
 .btn.ghost:hover{background:var(--sel);color:var(--selInk);filter:none}
@@ -70,7 +70,7 @@ h3{font:650 21px/1.2 Archivo,sans-serif;font-stretch:85%;margin:0 0 6px}
 .ba input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:ew-resize;margin:0}
 .ba:has(input:focus-visible){outline:2px solid var(--acc);outline-offset:-2px}
 .handle{position:absolute;top:0;bottom:0;left:var(--x,50%);width:0;border-left:1.5px solid #fff;box-shadow:0 0 0 .5px rgba(0,0,0,.5);pointer-events:none}
-.handle i{position:absolute;top:50%;left:0;width:44px;height:44px;transform:translate(-50%,-50%);background:#e0401c;display:grid;place-items:center;color:#fff;font:500 18px 'IBM Plex Mono',monospace;font-style:normal}
+.handle i{position:absolute;top:50%;left:0;width:44px;height:44px;transform:translate(-50%,-50%);background:var(--acc);display:grid;place-items:center;color:var(--accInk);font:500 18px 'IBM Plex Mono',monospace;font-style:normal}
 .tag{position:absolute;top:14px;padding:4px 9px;font:500 13px 'IBM Plex Mono',monospace;background:#111;color:#fff;pointer-events:none}
 .tag.l{left:14px}.tag.r{right:14px;background:#fff;color:#111;border:1px solid #111}
 .ph{font-size:13px;color:var(--mut);margin:10px 0 0}

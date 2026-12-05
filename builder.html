@@ -12,10 +12,10 @@
 /* VOICE work tool for architects: precise, quiet, drafted
    IDEA a drawing sheet: hairline frame, title block, spec schedule, redline accent
    PICTURE the live title block and the prompt set like a specification
-   COLOUR pure white paper, near-black ink, hairline greys, redline #e0401c
+   COLOUR pure white paper, near-black ink, hairline greys, redline #c93512 (#ff6a43 at night, with dark text on it)
    TYPE Archivo (semi-condensed) for headings and UI + IBM Plex Mono for codes and the prompt
    LAYOUT laptop: title + title block across the top, form left, sticky spec sheet right; phone: stacked with sticky copy bar */
-:root{color-scheme:light dark;--bg:light-dark(#ffffff,#101010);--ink:light-dark(#111111,#ececec);--mut:light-dark(#6a6a6a,#9a9a9a);--line:light-dark(#d6d6d6,#2c2c2c);--hair:light-dark(#ececec,#1c1c1c);--panel:light-dark(#fafafa,#151515);--acc:light-dark(#e0401c,#ff6a43);--sel:light-dark(#111111,#ececec);--selInk:light-dark(#ffffff,#101010);--code:light-dark(#ffffff,#0b0b0b)}
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#101010);--ink:light-dark(#111111,#ececec);--mut:light-dark(#6a6a6a,#9a9a9a);--line:light-dark(#d6d6d6,#2c2c2c);--hair:light-dark(#ececec,#1c1c1c);--panel:light-dark(#fafafa,#151515);--acc:light-dark(#c93512,#ff6a43);--accInk:light-dark(#ffffff,#111111);--sel:light-dark(#111111,#ececec);--selInk:light-dark(#ffffff,#101010);--code:light-dark(#ffffff,#0b0b0b)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{background:var(--bg);color:var(--ink);font:16px/1.5 Archivo,system-ui,sans-serif;font-stretch:92%;overflow-x:clip;margin:0}
@@ -85,7 +85,8 @@ textarea{min-height:70px;resize:vertical}
 .tabs .chip{min-height:34px;padding:4px 10px;font-size:14px}
 .tabs strong{font:650 18px Archivo,sans-serif!important;font-stretch:85%!important}
 pre{margin:0;padding:16px;white-space:pre-wrap;overflow-wrap:anywhere;font:14px/1.6 'IBM Plex Mono',ui-monospace,monospace;max-height:min(70vh,560px);overflow:auto;background-image:linear-gradient(90deg,var(--hair) 1px,transparent 1px);background-size:100% 100%;background-position:0 0}
-.btn{font:600 15px Archivo,sans-serif;min-height:42px;padding:8px 16px;border-radius:2px;border:1px solid var(--acc);background:var(--acc);color:#fff;cursor:pointer}
+.pwrap{position:relative}.pwrap::after{content:"";position:absolute;left:0;right:0;bottom:0;height:72px;background:linear-gradient(transparent,var(--code) 85%);pointer-events:none;opacity:0;transition:opacity .2s}.pwrap.more::after{opacity:1}.pmore{position:absolute;left:50%;bottom:10px;transform:translateX(-50%);z-index:1;font:500 12px 'IBM Plex Mono',monospace;padding:5px 10px;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:2px;cursor:pointer;opacity:0;pointer-events:none;transition:opacity .2s}.pwrap.more .pmore{opacity:1;pointer-events:auto}#prompt:focus-visible{outline:2px solid var(--acc);outline-offset:-2px}
+.btn{font:600 15px Archivo,sans-serif;min-height:42px;padding:8px 16px;border-radius:2px;border:1px solid var(--acc);background:var(--acc);color:var(--accInk);cursor:pointer}
 .btn:hover{filter:brightness(.92)}
 .btn.ghost{background:transparent;color:var(--ink);border-color:var(--ink)}
 .row{display:flex;gap:8px;flex-wrap:wrap}
@@ -104,9 +105,9 @@ pre{margin:0;padding:16px;white-space:pre-wrap;overflow-wrap:anywhere;font:14px/
 .theme svg{width:18px;height:18px}
 /* FEEDBACK redline the tool. Post-copy check in the spec column, full form in a sheet drawer */
 .nofb .fbopen,.nofb .nudge,.nofb .rate{display:none!important}
-.fbopen{position:absolute;top:0;right:48px;height:40px;padding:0 12px 0 11px;display:flex;align-items:center;gap:9px;font:600 15px Archivo,sans-serif;color:#fff;background:var(--acc);border:1px solid var(--acc);border-radius:2px;cursor:pointer}
+.fbopen{position:absolute;top:0;right:48px;height:40px;padding:0 12px 0 11px;display:flex;align-items:center;gap:9px;font:600 15px Archivo,sans-serif;color:var(--accInk);background:var(--acc);border:1px solid var(--acc);border-radius:2px;cursor:pointer}
 .fbopen svg{width:17px;height:17px;flex:none}
-.fbopen em{font:500 12px 'IBM Plex Mono',monospace;font-style:normal;opacity:.85;border-left:1px solid rgb(255 255 255/.45);padding-left:9px}
+.fbopen em{font:500 12px 'IBM Plex Mono',monospace;font-style:normal;border-left:1px solid color-mix(in srgb,var(--accInk) 45%,transparent);padding-left:9px}
 .fbopen:hover{filter:brightness(.92)}
 .fbopen.ping{animation:ping 1.6s ease-out 2}
 @keyframes ping{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--acc) 55%,transparent)}100%{box-shadow:0 0 0 12px transparent}}
@@ -230,7 +231,7 @@ input[type=email]{width:100%;font:15px 'IBM Plex Mono',monospace;padding:9px 10p
       <div class="tabs" id="tabs"></div>
       <div class="row"><button class="btn" id="copy">Copy prompt</button></div>
     </div>
-    <pre id="prompt"></pre>
+    <div class="pwrap" id="pwrap"><pre id="prompt" tabindex="0" aria-label="Generated prompt"></pre><button class="pmore" id="pmore" type="button" tabindex="-1" aria-hidden="true">More below <span aria-hidden="true">↓</span></button></div>
   </div>
   <div class="nudge" id="nudge" role="region" aria-label="Quick feedback">
     <div class="nhead"><b>Pasted it into Gemini?</b><small>how did it go</small><button class="x" id="nX" aria-label="Dismiss">×</button></div>
@@ -496,6 +497,11 @@ const afterCopy=()=>{if(!FB)return;if(!shown&&!sent){shown=true;setTimeout(()=>n
 $('#copy').addEventListener('click',afterCopy);$('#copy2').addEventListener('click',afterCopy);
 fsync();
 }
+
+/* Show a fade and a "More below" cue while the prompt box has text below the fold. */
+(()=>{const $=q=>document.querySelector(q),pre=$('#prompt'),wrap=$('#pwrap');const upd=()=>wrap.classList.toggle('more',pre.scrollHeight-pre.clientHeight-pre.scrollTop>4);
+pre.addEventListener('scroll',upd,{passive:true});addEventListener('resize',upd);new MutationObserver(upd).observe(pre,{childList:true,characterData:true,subtree:true});new ResizeObserver(upd).observe(pre);
+$('#pmore').addEventListener('click',()=>pre.scrollBy({top:pre.clientHeight*.8,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'}));upd()})();
 </script>
 
 </body>
